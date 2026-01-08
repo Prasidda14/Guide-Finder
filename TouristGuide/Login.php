@@ -57,7 +57,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $error_message = "Invalid email or password.";
         } else {
             $user = $result->fetch_assoc();
-            if (!password_verify($password, $user['password'])) {
+            // Compare plain text password
+            if ($password !== $user['password']) {
                 $error_message = "Invalid email or password.";
             } else {
                 // Successful login

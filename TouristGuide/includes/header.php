@@ -24,7 +24,8 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
         
         <nav id="nav-menu" class="nav-menu" aria-label="Primary">
             <a href="index.php" class="nav-btn"><span>Home</span></a>
-            <?php
+           
+           <?php
             // Change Destinations to Client on guide_dashboard.php
             if (basename($_SERVER['PHP_SELF']) === 'guide_dashboard.php') {
                 echo '<a href="client.php" class="nav-btn"><span>Client</span></a>';
@@ -33,7 +34,13 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
             }
             ?>
             <?php
-            if (!$isLoggedIn || (isset($_SESSION['user_type']) && $_SESSION['user_type'] !== 'guide')) {
+            $currentPage = basename($_SERVER['PHP_SELF']);
+            if (
+                $currentPage !== 'Login.php' &&
+                $currentPage !== 'Register.php' &&
+                $currentPage !== 'index.php' &&
+                (!$isLoggedIn || (isset($_SESSION['user_type']) && $_SESSION['user_type'] !== 'guide'))
+            ) {
                 echo '<a href="guides.php" class="nav-btn"><span>Guides</span></a>';
             }
             ?>

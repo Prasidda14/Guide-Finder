@@ -69,17 +69,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if ($result->num_rows > 0) {
             $error_message = "Email already registered!";
         } else {
-            // Hash the password
-            $hashed_password = password_hash($user_password, PASSWORD_DEFAULT);
-            
+            // Save password in plain text
+            $plain_password = $user_password;
+            // If password is a number, cast to int, else keep as string
+            if (is_numeric($plain_password)) {
+                $plain_password = (string)intval($plain_password);
+            }
             // Insert user into database
             $stmt = $conn->prepare("INSERT INTO users (email, username, dob, password, user_type) VALUES (?, ?, ?, ?, ?)");
-            $stmt->bind_param("sssss", $email, $user_name, $dob, $hashed_password, $user_type);
+            $stmt->bind_param("sssss", $email, $user_name, $dob, $plain_password, $user_type);
             
             if ($stmt->execute()) {
                 $success_message = "Registration successful! You can now login.";
-                // Redirect to login page after 2 seconds
-                header("refresh:2;url=Login.php");
+                // Redirect to login page after 1 second
+                header("refresh:1;url=Login.php");
             } else {
                 $error_message = "Error: " . $stmt->error;
             }
