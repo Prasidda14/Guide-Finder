@@ -11,7 +11,18 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
 
 <header role="banner">
     <div class="header-container">
-        <a href="index.php" class="logo">
+        <?php
+        // Determine logo link target
+        $logoLink = 'index.php';
+        if ($isLoggedIn && isset($_SESSION['user_type'])) {
+            if ($_SESSION['user_type'] === 'traveller') {
+                $logoLink = 'traveller_dashboard.php';
+            } elseif ($_SESSION['user_type'] === 'guide') {
+                $logoLink = 'guide_dashboard.php';
+            }
+        }
+        ?>
+        <a href="<?php echo $logoLink; ?>" class="logo">
             <span class="logo-icon">🌍</span>
             <span>Tourist Guide</span>
         </a>
@@ -23,21 +34,34 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
         </button>
         
         <nav id="nav-menu" class="nav-menu" aria-label="Primary">
-            <a href="index.php" class="nav-btn"><span>Home</span></a>
+            <?php
+            // Determine Home button link
+            $homeLink = 'index.php';
+            if ($isLoggedIn && isset($_SESSION['user_type'])) {
+                if ($_SESSION['user_type'] === 'traveller') {
+                    $homeLink = 'traveller_dashboard.php';
+                } elseif ($_SESSION['user_type'] === 'guide') {
+                    $homeLink = 'guide_dashboard.php';
+                }
+            }
+            ?>
+            <a href="<?php echo $homeLink; ?>" class="nav-btn"><span>Home</span></a>
            
            <?php
-            // Change Destinations to Client on guide_dashboard.php
-            if (basename($_SERVER['PHP_SELF']) === 'guide_dashboard.php') {
-                echo '<a href="client.php" class="nav-btn"><span>Client</span></a>';
-            } elseif(basename($_SERVER['PHP_SELF']) === 'traveller_dashboard.php') {
-                echo '<a href="destinations.php" class="nav-btn"><span>Destinations</span></a>';
-            }
+            // if (basename($_SERVER['PHP_SELF']) === 'guide_dashboard.php') {
+            //     echo '<a href="client.php" class="nav-btn"><span>Client</span></a>';
+            //     } 
+                
+            //     elseif(basename($_SERVER['PHP_SELF']) === 'traveller_dashboard.php') {
+            //     echo '<a href="destinations.php" class="nav-btn"><span>Destinations</span></a>';}
+
             ?>
             <?php
             $currentPage = basename($_SERVER['PHP_SELF']);
             if (
                 $currentPage !== 'Login.php' &&
                 $currentPage !== 'Register.php' &&
+                $currentPage !== 'index.php' &&
                 (!$isLoggedIn || (isset($_SESSION['user_type']) && $_SESSION['user_type'] !== 'guide'))
             ) {
                 echo '<a href="guides.php" class="nav-btn"><span>Guides</span></a>';
@@ -47,23 +71,14 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
             <?php
             $currentPage = basename($_SERVER['PHP_SELF']);
             if ($isLoggedIn) {
-                // Show dashboard link based on user_type, except on login/register and on their own dashboard
-                $onTravellerDashboard = ($currentPage === 'traveller_dashboard.php');
-                $onGuideDashboard = ($currentPage === 'guide_dashboard.php');
-                if (($currentPage !== 'Login.php') && ($currentPage !== 'Register.php')) {
-                    if (isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'traveller' && !$onTravellerDashboard) {
-                        echo '<a href="traveller_dashboard.php" class="nav-btn"><span>Traveller Dashboard</span></a>';
-                    } elseif (isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'guide' && !$onGuideDashboard) {
-                        echo '<a href="guide_dashboard.php" class="nav-btn"><span>Guide Dashboard</span></a>';
-                    }
-                }
+                // ...existing code... (dashboard buttons removed)
                 // Profile and logout/register/login button logic
-                if ($currentPage !== 'Login.php' && $currentPage !== 'Register.php') {
+                if ($currentPage !== 'Login.php' && $currentPage !== 'Register.php' && $currentPage !== 'index.php') {
                     echo '<a href="profile.php" class="nav-btn"><span>👤 </span></a>';
                     echo '<a href="logout.php" class="nav-btn logout-btn"><span>Logout</span></a>';
                 } elseif ($currentPage === 'Login.php') {
                     echo '<a href="Register.php" class="nav-btn login-btn"><span>Register</span></a>';
-                } elseif ($currentPage === 'Register.php') {
+                } elseif ($currentPage === 'Register.php' || $currentPage === 'index.php') {
                     echo '<a href="Login.php" class="nav-btn login-btn"><span>Login</span></a>';
                 }
             } else {
