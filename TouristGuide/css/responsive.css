@@ -1,3 +1,22 @@
+footer {
+  background: #222;
+  color: #fff;
+  padding: 20px 0;
+  text-align: center;
+  position: fixed;
+  width: 100%;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  font-size: 1rem;
+}
+
+@media (max-width: 600px) {
+  footer {
+    font-size: 0.9rem;
+    padding: 15px 0;
+  }
+}
 /* Global responsive defaults and utilities (safe, low-specificity) */
 :root {
   --max-content-width: 1200px;

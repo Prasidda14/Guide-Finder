@@ -1,5 +1,3 @@
-
-
 <?php
 // Main landing page before login/register
 session_start();
@@ -28,4 +26,5 @@ session_start();
 		</div>
 	</main>
 </body>
+<?php include 'includes/footer.php'; ?>
 </html>

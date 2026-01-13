@@ -38,7 +38,6 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
             if (
                 $currentPage !== 'Login.php' &&
                 $currentPage !== 'Register.php' &&
-                $currentPage !== 'index.php' &&
                 (!$isLoggedIn || (isset($_SESSION['user_type']) && $_SESSION['user_type'] !== 'guide'))
             ) {
                 echo '<a href="guides.php" class="nav-btn"><span>Guides</span></a>';
