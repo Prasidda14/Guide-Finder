@@ -1,8 +1,3 @@
-<?php
-// Main landing page before login/register
-session_start();
-?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>

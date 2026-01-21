@@ -56,6 +56,9 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
             //     echo '<a href="destinations.php" class="nav-btn"><span>Destinations</span></a>';}
 
             ?>
+
+            <!-- Guide Button -->
+
             <?php
             $currentPage = basename($_SERVER['PHP_SELF']);
             if (
@@ -71,24 +74,26 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
             <?php
             $currentPage = basename($_SERVER['PHP_SELF']);
             if ($isLoggedIn) {
-                // ...existing code... (dashboard buttons removed)
+                // ...existing code... (dashboard buttons removed)   
                 // Profile and logout/register/login button logic
                 if ($currentPage !== 'Login.php' && $currentPage !== 'Register.php' && $currentPage !== 'index.php') {
                     echo '<a href="profile.php" class="nav-btn"><span>👤 </span></a>';
                     echo '<a href="logout.php" class="nav-btn logout-btn"><span>Logout</span></a>';
-                } elseif ($currentPage === 'Login.php') {
-                    echo '<a href="Register.php" class="nav-btn login-btn"><span>Register</span></a>';
+                }
+                
                 } elseif ($currentPage === 'Register.php' || $currentPage === 'index.php') {
                     echo '<a href="Login.php" class="nav-btn login-btn"><span>Login</span></a>';
                 }
-            } else {
-                // Not logged in: only show login except on login/register
+            else {
                 if ($currentPage === 'Register.php') {
-                    echo '<a href="Login.php" class="nav-btn login-btn"><span>Login</span></a>';
-                } else {
                     echo '<a href="Login.php" class="nav-btn login-btn"><span>Login</span></a>';
                 }
             }
+            ?>
+
+            <?php
+            if ($currentPage === 'Login.php' ) {
+                    echo '<a href="Register.php" class="nav-btn login-btn"><span>Register</span></a>';}
             ?>
         </nav>
     </div>
@@ -99,7 +104,8 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
     const hamburger = document.getElementById('hamburger');
     const navMenu = document.getElementById('nav-menu');
     
-    hamburger.addEventListener('click', function() {
+    hamburger.addEventListener('click', function(e) {
+        e.stopPropagation();
         const expanded = hamburger.getAttribute('aria-expanded') === 'true';
         navMenu.classList.toggle('active');
         hamburger.classList.toggle('active');
@@ -113,5 +119,28 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
             hamburger.classList.remove('active');
             hamburger.setAttribute('aria-expanded', 'false');
         });
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', function(e) {
+        if (window.innerWidth <= 768) {
+            const isClickInsideNav = navMenu.contains(e.target);
+            const isClickOnHamburger = hamburger.contains(e.target);
+            
+            if (!isClickInsideNav && !isClickOnHamburger && navMenu.classList.contains('active')) {
+                navMenu.classList.remove('active');
+                hamburger.classList.remove('active');
+                hamburger.setAttribute('aria-expanded', 'false');
+            }
+        }
+    });
+
+    // Handle window resize
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 768) {
+            navMenu.classList.remove('active');
+            hamburger.classList.remove('active');
+            hamburger.setAttribute('aria-expanded', 'false');
+        }
     });
 </script>
