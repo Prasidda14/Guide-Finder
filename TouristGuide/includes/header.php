@@ -69,6 +69,14 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
             ) {
                 echo '<a href="guides.php" class="nav-btn"><span>Guides</span></a>';
             }
+            
+            // Show Dashboard with notification badge for guides
+            if ($isLoggedIn && isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'guide') {
+                echo '<a href="guide_dashboard.php" class="nav-btn" style="position: relative;">
+                        <span>Dashboard</span>
+                        <span id="headerNotificationBadge" class="notification-dot" style="display: none;"></span>
+                      </a>';
+            }
             ?>
             
             <?php
@@ -143,4 +151,28 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
             hamburger.setAttribute('aria-expanded', 'false');
         }
     });
+    
+    <?php if ($isLoggedIn && isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'guide'): ?>
+    // Check for pending booking notifications (for guides only)
+    function checkPendingBookings() {
+        fetch('booking_handler.php?action=get_pending_count')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.count > 0) {
+                    const badge = document.getElementById('headerNotificationBadge');
+                    if (badge) {
+                        badge.style.display = 'block';
+                    }
+                }
+            })
+            .catch(error => console.error('Error checking notifications:', error));
+    }
+    
+    // Check on page load
+    checkPendingBookings();
+    
+    // Check every minute
+    setInterval(checkPendingBookings, 60000);
+    <?php endif; ?>
 </script>
+

@@ -21,7 +21,7 @@ $hasProfilesTable = ($tableCheck && $tableCheck->num_rows > 0);
 
 // Fetch all guides with their profile information
 if ($hasProfilesTable) {
-    $sql = "SELECT u.id, u.username, u.email, 
+    $sql = "SELECT u.id, u.username, u.email, u.gender,
             COALESCE(g.city, 'Various Locations') as city,
             COALESCE(g.specialization, 'General Tour Guide') as specialization,
             COALESCE(g.daily_charge, 50) as daily_charge,
@@ -38,7 +38,7 @@ if ($hasProfilesTable) {
 } 
 else {
     // Fallback query if guides table doesn't exist
-    $sql = "SELECT u.id, u.username, u.email,
+    $sql = "SELECT u.id, u.username, u.email, u.gender,
             'Various Locations' as city,
             'General Tour Guide' as specialization,
             50 as daily_charge,
@@ -69,6 +69,21 @@ if ($result && $result->num_rows > 0) {
     <title>Find Your Guide - Tourist Guide</title>
     <link rel="stylesheet" href="css/header.css">
     <link rel="stylesheet" href="css/guides.css">
+    <style>
+        .booking-form-container { padding: 1rem; }
+        .booking-form-container h2 { margin-bottom: 0.5rem; color: #2d3748; }
+        .booking-subtitle { color: #718096; margin-bottom: 1.5rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; margin-bottom: 0.5rem; color: #2d3748; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+        .cost-summary { background: #f7fafc; padding: 1rem; border-radius: 8px; margin: 1.5rem 0; }
+        .cost-row { display: flex; justify-content: space-between; padding: 0.5rem 0; }
+        .cost-row.total { border-top: 2px solid #e2e8f0; margin-top: 0.5rem; padding-top: 1rem; font-weight: 600; font-size: 1.1rem; color: #667eea; }
+        .availability-message { margin: 1rem 0; padding: 0.75rem; border-radius: 6px; text-align: center; font-weight: 500; }
+        .btn-cancel { background: #e2e8f0; color: #2d3748; }
+        .btn-cancel:hover { background: #cbd5e0; }
+    </style>
 </head>
 <body>
 <?php include 'includes/header.php'; ?>
@@ -137,6 +152,11 @@ if ($result && $result->num_rows > 0) {
                     </div>
                     <div class="guide-card-content">
                         <h3 class="guide-name"><?php echo htmlspecialchars($guide['username']); ?></h3>
+                        <?php if (!empty($guide['gender'])): ?>
+                            <p class="guide-gender" style="font-size: 0.85rem; color: #718096; margin: -8px 0 8px 0; text-transform: capitalize;">
+                                <?php echo htmlspecialchars($guide['gender']); ?>
+                            </p>
+                        <?php endif; ?>
                         <p class="guide-specialization"><?php echo htmlspecialchars($guide['specialization']); ?></p>
                         <div class="guide-location">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -226,6 +246,7 @@ function showGuideDetails(guideId) {
             </div>
             <div class="modal-user-info">
                 <h2>${guide.username}</h2>
+                ${guide.gender ? `<p style="font-size: 0.9rem; color: #718096; margin: -5px 0 10px 0; text-transform: capitalize;">${guide.gender}</p>` : ''}
                 <p class="modal-specialization">${guide.specialization}</p>
                 <div class="modal-rating">
                     <div class="stars">${starsHtml}</div>
@@ -333,7 +354,162 @@ function closeModal() {
 }
 
 function bookGuide(guideId) {
-    alert('Booking functionality coming soon! Guide ID: ' + guideId);
+    <?php if (!isset($_SESSION['user_id'])): ?>
+        alert('Please login to book a guide');
+        window.location.href = 'Login.php';
+        return;
+    <?php elseif (isset($_SESSION['user_type']) && $_SESSION['user_type'] !== 'traveller'): ?>
+        alert('Only travellers can book guides');
+        return;
+    <?php endif; ?>
+    
+    const guide = guidesData.find(g => g.id == guideId);
+    if (!guide) return;
+    
+    // Show booking form modal
+    const modalBody = document.getElementById('modalBody');
+    modalBody.innerHTML = `
+        <div class="booking-form-container">
+            <h2>Book ${guide.username}</h2>
+            <p class="booking-subtitle">Fill in the details to request a booking</p>
+            
+            <form id="bookingForm" onsubmit="submitBooking(event, ${guideId})">
+                <div class="form-group">
+                    <label for="booking_date">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        Start Date
+                    </label>
+                    <input type="date" id="booking_date" name="booking_date" required min="${new Date().toISOString().split('T')[0]}" onchange="calculateCost()">
+                </div>
+                
+                <div class="form-group">
+                    <label for="duration_days">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        Duration (days)
+                    </label>
+                    <input type="number" id="duration_days" name="duration_days" min="1" value="1" required onchange="calculateCost()">
+                </div>
+                
+                <div class="form-group">
+                    <label for="trip_details">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        Trip Details (Optional)
+                    </label>
+                    <textarea id="trip_details" name="trip_details" rows="4" placeholder="Describe your trip plans, interests, or special requirements..."></textarea>
+                </div>
+                
+                <div class="cost-summary">
+                    <div class="cost-row">
+                        <span>Daily Rate:</span>
+                        <span>$${guide.daily_charge} USD</span>
+                    </div>
+                    <div class="cost-row">
+                        <span>Duration:</span>
+                        <span id="display_duration">1 day</span>
+                    </div>
+                    <div class="cost-row total">
+                        <span>Total Cost:</span>
+                        <span id="total_cost">$${guide.daily_charge} USD (NPR ${(parseFloat(guide.daily_charge) * <?php echo USD_TO_NPR; ?>).toFixed(0)})</span>
+                    </div>
+                </div>
+                
+                <div id="availability_message" class="availability-message"></div>
+                
+                <div class="modal-actions">
+                    <button type="submit" class="btn-book" id="submit_booking">Request Booking</button>
+                    <button type="button" class="btn-cancel" onclick="showGuideDetails(${guideId})">Cancel</button>
+                </div>
+            </form>
+        </div>
+    `;
+    
+    // Store guide data for calculation
+    window.currentGuide = guide;
+    
+    document.getElementById('guideModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function calculateCost() {
+    const guide = window.currentGuide;
+    if (!guide) return;
+    
+    const duration = parseInt(document.getElementById('duration_days').value) || 1;
+    const totalCost = guide.daily_charge * duration;
+    const totalCostNPR = totalCost * <?php echo USD_TO_NPR; ?>;
+    
+    document.getElementById('display_duration').textContent = duration + (duration > 1 ? ' days' : ' day');
+    document.getElementById('total_cost').textContent = `$${totalCost.toFixed(0)} USD (NPR ${totalCostNPR.toFixed(0)})`;
+    
+    // Check availability
+    const bookingDate = document.getElementById('booking_date').value;
+    if (bookingDate) {
+        checkAvailability(guide.id, bookingDate, duration);
+    }
+}
+
+function checkAvailability(guideId, bookingDate, duration) {
+    fetch(`booking_handler.php?action=check_availability&guide_id=${guideId}&booking_date=${bookingDate}&duration_days=${duration}`)
+        .then(response => response.json())
+        .then(data => {
+            const msgDiv = document.getElementById('availability_message');
+            const submitBtn = document.getElementById('submit_booking');
+            if (data.success && data.available) {
+                msgDiv.innerHTML = '<span style="color: #51cf66;">✓ Guide is available for these dates</span>';
+                submitBtn.disabled = false;
+            } else if (data.success && !data.available) {
+                msgDiv.innerHTML = '<span style="color: #ff6b6b;">✗ Guide is not available for these dates</span>';
+                submitBtn.disabled = true;
+            }
+        })
+        .catch(error => console.error('Error checking availability:', error));
+}
+
+function submitBooking(event, guideId) {
+    event.preventDefault();
+    
+    const submitBtn = document.getElementById('submit_booking');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Processing...';
+    
+    const formData = new FormData(event.target);
+    formData.append('action', 'create_booking');
+    formData.append('guide_id', guideId);
+    
+    fetch('booking_handler.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            closeModal();
+            // Optionally redirect to traveller dashboard
+            window.location.href = 'traveller_dashboard.php';
+        } else {
+            alert('Error: ' + data.message);
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Request Booking';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Request Booking';
+    });
 }
 
 function contactGuide(email) {

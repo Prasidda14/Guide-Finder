@@ -30,6 +30,7 @@ $create_table = "CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(255) UNIQUE NOT NULL,
     username VARCHAR(100) NOT NULL,
     dob DATE NOT NULL,
+    gender ENUM('male', 'female', 'other') DEFAULT NULL,
     password VARCHAR(255) NOT NULL,
     user_type ENUM('traveller', 'guide') NOT NULL,
     profile_pic VARCHAR(255) DEFAULT NULL,
@@ -40,8 +41,8 @@ if (!$conn->query($create_table)) {
     die("Error creating table: " . $conn->error);
 }
 
-// Create guide_profiles table if it doesn't exist
-$create_guide_profiles = "CREATE TABLE IF NOT EXISTS guide_profiles (
+// Create guides table if it doesn't exist
+$create_guide_profiles = "CREATE TABLE IF NOT EXISTS guides (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNIQUE NOT NULL,
     city VARCHAR(255) DEFAULT 'Various Locations',
@@ -59,7 +60,7 @@ $create_guide_profiles = "CREATE TABLE IF NOT EXISTS guide_profiles (
 )";
 
 if (!$conn->query($create_guide_profiles)) {
-    die("Error creating guide_profiles table: " . $conn->error);
+    die("Error creating guides table: " . $conn->error);
 }
 
 $error_message = "";
@@ -69,6 +70,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $email = $_POST['email'];
     $user_name = $_POST['username'];
     $dob = $_POST['dob'];
+    $gender = isset($_POST['gender']) ? $_POST['gender'] : null;
     $user_password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
     $user_type = $_POST['user_type'];
@@ -83,7 +85,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $bio = isset($_POST['bio']) ? $_POST['bio'] : '';
     
     // Validation
-    if (empty($email) || empty($user_name) || empty($dob) || empty($user_password) || empty($confirm_password) || empty($user_type)) {
+    if (empty($email) || empty($user_name) || empty($dob) || empty($gender) || empty($user_password) || empty($confirm_password) || empty($user_type)) {
         $error_message = "All fields are required!";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error_message = "Invalid email format!";
@@ -117,8 +119,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             
             try {
                 // Insert user into database
-                $stmt = $conn->prepare("INSERT INTO users (email, username, dob, password, user_type) VALUES (?, ?, ?, ?, ?)");
-                $stmt->bind_param("sssss", $email, $user_name, $dob, $plain_password, $user_type);
+                $stmt = $conn->prepare("INSERT INTO users (email, username, dob, gender, password, user_type) VALUES (?, ?, ?, ?, ?, ?)");
+                $stmt->bind_param("ssssss", $email, $user_name, $dob, $gender, $plain_password, $user_type);
                 
                 if (!$stmt->execute()) {
                     throw new Exception("Error inserting user: " . $stmt->error);
@@ -128,7 +130,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 
                 // If user is a guide, insert guide profile
                 if ($user_type === 'guide') {
-                    $stmt_guide = $conn->prepare("INSERT INTO guide_profiles (user_id, city, specialization, daily_charge, phone, experience_years, languages, bio) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+                    $stmt_guide = $conn->prepare("INSERT INTO guides (user_id, city, specialization, daily_charge, phone, experience_years, languages, bio) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
                     $stmt_guide->bind_param("issdsiss", $user_id, $city, $specialization, $daily_charge, $phone, $experience_years, $languages, $bio);
                     
                     if (!$stmt_guide->execute()) {
@@ -200,6 +202,16 @@ $conn->close();
             </div>
             
             <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
                 <label for="password">Password</label>
                 <input type="password" id="password" name="password" required placeholder="Enter password (min 6 characters)">
             </div>
@@ -238,7 +250,7 @@ $conn->close();
                         </svg>
                         City / Location
                     </label>
-                    <input type="text" id="city" name="city" placeholder="e.g., Paris, Tokyo, New York">
+                    <input type="text" id="city" name="city" placeholder="e.g., Kathmandu, Solukhumbu">
                 </div>
 
                 <div class="form-group">
@@ -283,7 +295,7 @@ $conn->close();
                         </svg>
                         Phone Number
                     </label>
-                    <input type="tel" id="phone" name="phone" placeholder="e.g., +1 234 567 8900">
+                    <input type="tel" id="phone" name="phone" placeholder="e.g., +977 9800000000">
                 </div>
 
                 <div class="form-group">
@@ -294,8 +306,7 @@ $conn->close();
                         </svg>
                         Languages Spoken
                     </label>
-                    <input type="text" id="languages" name="languages" placeholder="e.g., English, Spanish, French">
-                    <small class="form-hint">Separate multiple languages with commas</small>
+                    <input type="text" id="languages" name="languages" placeholder="e.g., Nepali, English, Spanish, French">
                 </div>
 
                 <div class="form-group">

@@ -22,6 +22,10 @@ CREATE TABLE IF NOT EXISTS guides (
 ALTER TABLE users 
 ADD COLUMN IF NOT EXISTS profile_pic VARCHAR(255) DEFAULT NULL;
 
+-- Add gender column to users table if it doesn't exist
+ALTER TABLE users 
+ADD COLUMN IF NOT EXISTS gender ENUM('male', 'female', 'other') DEFAULT NULL;
+
 -- Insert sample guide profiles (optional - for testing)
 -- Make sure you have guide users in your users table first
 INSERT INTO guides (user_id, city, specialization, daily_charge, phone, experience_years, languages, bio, rating) 

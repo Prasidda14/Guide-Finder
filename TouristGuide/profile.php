@@ -23,7 +23,8 @@ $updateMsg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     $username = $conn->real_escape_string($_POST['username']);
     $email = $conn->real_escape_string($_POST['email']);
-    $sql = "UPDATE users SET username='$username', email='$email' WHERE id=$user_id";
+    $gender = $conn->real_escape_string($_POST['gender']);
+    $sql = "UPDATE users SET username='$username', email='$email', gender='$gender' WHERE id=$user_id";
     if ($conn->query($sql)) {
         $updateMsg = 'Profile updated successfully!';
         $_SESSION['username'] = $username;
@@ -51,7 +52,7 @@ if (isset($_FILES['profile_pic']) && $_FILES['profile_pic']['error'] === UPLOAD_
 }
 
 // Fetch user info
-$result = $conn->query("SELECT username, email, profile_pic FROM users WHERE id=$user_id");
+$result = $conn->query("SELECT username, email, gender, profile_pic FROM users WHERE id=$user_id");
 $user = $result->fetch_assoc();
 $profilePicUrl = $user['profile_pic'] ? 'uploads/profile_pics/' . $user['profile_pic'] : 'img/default_profile.png';
 ?>
@@ -80,6 +81,13 @@ $profilePicUrl = $user['profile_pic'] ? 'uploads/profile_pics/' . $user['profile
         <input type="text" name="username" value="<?php echo htmlspecialchars($user['username']); ?>" required>
         <label>Email:</label>
         <input type="email" name="email" value="<?php echo htmlspecialchars($user['email']); ?>" required>
+        <label>Gender:</label>
+        <select name="gender" required>
+            <option value="">Select Gender</option>
+            <option value="male" <?php echo ($user['gender'] == 'male') ? 'selected' : ''; ?>>Male</option>
+            <option value="female" <?php echo ($user['gender'] == 'female') ? 'selected' : ''; ?>>Female</option>
+            <option value="other" <?php echo ($user['gender'] == 'other') ? 'selected' : ''; ?>>Other</option>
+        </select>
         <button type="submit" name="update_profile">Update Profile</button>
         <?php if ($updateMsg) echo '<div class="msg">' . htmlspecialchars($updateMsg) . '</div>'; ?>
     </form>
