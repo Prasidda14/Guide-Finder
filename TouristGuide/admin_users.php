@@ -84,70 +84,10 @@ $conn->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Management - Admin Panel</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/notifications.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            overflow: hidden;
-        }
-
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .header h1 {
-            font-size: 28px;
-            font-weight: 600;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 15px;
-        }
-
-        .back-btn, .add-btn {
-            background: rgba(255,255,255,0.2);
-            color: white;
-            padding: 10px 20px;
-            border: 2px solid white;
-            border-radius: 25px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        .back-btn:hover, .add-btn:hover {
-            background: white;
-            color: #667eea;
-        }
-
-        .content {
-            padding: 30px;
-        }
-
-        .alert {
-            padding: 15px 20px;
+        /* User management specific styles */
             border-radius: 8px;
             margin-bottom: 20px;
             font-weight: 500;
@@ -412,11 +352,10 @@ $conn->close();
                                 <td>
                                     <a href="admin_user_detail.php?id=<?php echo $user['id']; ?>" 
                                        class="btn btn-view">👁️ View</a>
-                                    <form method="POST" style="display: inline;">
+                                    <form method="POST" style="display: inline;" onsubmit="deleteUser(<?php echo $user['id']; ?>, '<?php echo addslashes($user['username']); ?>', event)">
                                         <input type="hidden" name="action" value="delete_user">
                                         <input type="hidden" name="user_id" value="<?php echo $user['id']; ?>">
-                                        <button type="submit" class="btn btn-delete" 
-                                                onclick="return confirm('Are you sure you want to delete this user? This will also delete all their bookings and guide profile if applicable.')">
+                                        <button type="submit" class="btn btn-delete">
                                             🗑️ Delete
                                         </button>
                                     </form>
@@ -433,5 +372,35 @@ $conn->close();
             <?php endif; ?>
         </div>
     </div>
+
+<script>
+function deleteUser(userId, username, event) {
+    event.preventDefault();
+    
+    showConfirm({
+        title: 'Delete User',
+        message: `Are you sure you want to delete user "${username}"? This will also delete all their bookings and guide profile if applicable. This action cannot be undone.`,
+        type: 'danger',
+        confirmClass: 'danger',
+        confirmText: 'Delete User',
+        cancelText: 'Cancel'
+    }).then(confirmed => {
+        if (confirmed) {
+            const form = event.target.closest('form');
+            form.submit();
+        }
+    });
+}
+
+// Show success or error messages from server
+<?php if ($success_message): ?>
+showSuccess('<?php echo addslashes($success_message); ?>', 'Success');
+<?php endif; ?>
+
+<?php if ($error_message): ?>
+showError('<?php echo addslashes($error_message); ?>', 'Error');
+<?php endif; ?>
+</script>
+<script src="js/notifications.js"></script>
 </body>
 </html>

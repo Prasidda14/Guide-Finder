@@ -104,81 +104,10 @@ $conn->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Booking Management - Admin Panel</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/notifications.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            overflow: hidden;
-        }
-
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .header h1 {
-            font-size: 28px;
-            font-weight: 600;
-        }
-
-        .back-btn {
-            background: rgba(255,255,255,0.2);
-            color: white;
-            padding: 10px 20px;
-            border: 2px solid white;
-            border-radius: 25px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        .back-btn:hover {
-            background: white;
-            color: #667eea;
-        }
-
-        .content {
-            padding: 30px;
-        }
-
-        .alert {
-            padding: 15px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-weight: 500;
-        }
-
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
+        /* Booking-specific styles */
 
         .filters {
             display: flex;
@@ -505,42 +434,42 @@ $conn->close();
 
                             <div class="actions">
                                 <?php if ($booking['status'] !== 'accepted'): ?>
-                                    <form method="POST" style="display: inline;">
+                                    <form method="POST" style="display: inline;" onsubmit="updateBookingStatus(<?php echo $booking['id']; ?>, 'accepted', event)">
                                         <input type="hidden" name="action" value="update_status">
                                         <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
                                         <input type="hidden" name="status" value="accepted">
-                                        <button type="submit" class="btn btn-approve" onclick="return confirm('Approve this booking?')">
+                                        <button type="submit" class="btn btn-approve">
                                             ✓ Approve
                                         </button>
                                     </form>
                                 <?php endif; ?>
 
                                 <?php if ($booking['status'] !== 'rejected'): ?>
-                                    <form method="POST" style="display: inline;">
+                                    <form method="POST" style="display: inline;" onsubmit="updateBookingStatus(<?php echo $booking['id']; ?>, 'rejected', event)">
                                         <input type="hidden" name="action" value="update_status">
                                         <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
                                         <input type="hidden" name="status" value="rejected">
-                                        <button type="submit" class="btn btn-reject" onclick="return confirm('Reject this booking?')">
+                                        <button type="submit" class="btn btn-reject">
                                             ✗ Reject
                                         </button>
                                     </form>
                                 <?php endif; ?>
 
                                 <?php if ($booking['status'] === 'accepted'): ?>
-                                    <form method="POST" style="display: inline;">
+                                    <form method="POST" style="display: inline;" onsubmit="updateBookingStatus(<?php echo $booking['id']; ?>, 'completed', event)">
                                         <input type="hidden" name="action" value="update_status">
                                         <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
                                         <input type="hidden" name="status" value="completed">
-                                        <button type="submit" class="btn btn-complete" onclick="return confirm('Mark as completed?')">
+                                        <button type="submit" class="btn btn-complete">
                                             ✓ Mark Complete
                                         </button>
                                     </form>
                                 <?php endif; ?>
 
-                                <form method="POST" style="display: inline;">
+                                <form method="POST" style="display: inline;" onsubmit="deleteBooking(<?php echo $booking['id']; ?>, event)">
                                     <input type="hidden" name="action" value="delete_booking">
                                     <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
-                                    <button type="submit" class="btn btn-delete" onclick="return confirm('Are you sure you want to delete this booking? This action cannot be undone.')">
+                                    <button type="submit" class="btn btn-delete">
                                         🗑️ Delete
                                     </button>
                                 </form>
@@ -556,5 +485,73 @@ $conn->close();
             </div>
         </div>
     </div>
+
+<script>
+function updateBookingStatus(bookingId, status, event) {
+    event.preventDefault();
+    
+    const confirmMessages = {
+        'accepted': {
+            title: 'Approve Booking',
+            message: 'Are you sure you want to approve this booking?',
+            type: 'info'
+        },
+        'rejected': {
+            title: 'Reject Booking',
+            message: 'Are you sure you want to reject this booking?',
+            type: 'danger'
+        },
+        'completed': {
+            title: 'Mark as Completed',
+            message: 'Mark this booking as completed?',
+            type: 'info'
+        }
+    };
+    
+    const config = confirmMessages[status];
+    
+    showConfirm({
+        title: config.title,
+        message: config.message,
+        type: config.type,
+        confirmClass: status === 'rejected' ? 'danger' : 'primary',
+        confirmText: status === 'rejected' ? 'Reject' : 'Confirm',
+        cancelText: 'Cancel'
+    }).then(confirmed => {
+        if (confirmed) {
+            const form = event.target.closest('form');
+            form.submit();
+        }
+    });
+}
+
+function deleteBooking(bookingId, event) {
+    event.preventDefault();
+    
+    showConfirm({
+        title: 'Delete Booking',
+        message: 'Are you sure you want to delete this booking? This action cannot be undone.',
+        type: 'danger',
+        confirmClass: 'danger',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
+    }).then(confirmed => {
+        if (confirmed) {
+            const form = event.target.closest('form');
+            form.submit();
+        }
+    });
+}
+
+// Show success or error messages from server
+<?php if ($success_message): ?>
+showSuccess('<?php echo addslashes($success_message); ?>', 'Success');
+<?php endif; ?>
+
+<?php if ($error_message): ?>
+showError('<?php echo addslashes($error_message); ?>', 'Error');
+<?php endif; ?>
+</script>
+<script src="js/notifications.js"></script>
 </body>
 </html>
