@@ -53,6 +53,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $stmt->execute();
         $result = $stmt->get_result();
 
+        // Check for admin login first
+        if ($email === 'prasidda@gmail.com' && $password === 'Prasidda@Admin') {
+            // Admin login
+            $_SESSION['user_id'] = 0; // Special ID for admin
+            $_SESSION['username'] = 'Admin';
+            $_SESSION['email'] = $email;
+            $_SESSION['user_type'] = 'admin';
+            $_SESSION['is_admin'] = true;
+            
+            header("Location: admin_panel.php");
+            exit;
+        }
+        
         if ($result->num_rows === 0) {
             $error_message = "Invalid email or password.";
         } else {

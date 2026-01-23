@@ -14,6 +14,7 @@ $username = $_SESSION['username'] ?? '';
     <title>Traveller Dashboard - Tourist Guide</title>
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/notifications.css">
     <style>
         .dashboard-container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(102,126,234,0.08); margin-top: 120px; }
         .dashboard-title { font-size: 2rem; margin-bottom: 0.5rem; color: #667eea; }
@@ -246,5 +247,6 @@ function createBookingCard(booking) {
     `;
 }
 </script>
+<script src="js/notifications.js"></script>
 </body>
 </html>

@@ -14,6 +14,7 @@ $username = $_SESSION['username'] ?? '';
     <title>Guide Dashboard - Tourist Guide</title>
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/notifications.css">
     <style>
         .dashboard-container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(102,126,234,0.08); margin-top: 120px; }
         .dashboard-title { font-size: 2rem; margin-bottom: 0.5rem; color: #764ba2; }
@@ -232,36 +233,70 @@ function createBookingCard(booking) {
 }
 
 function updateBookingStatus(bookingId, status) {
-    const confirmMessage = status === 'accepted' ? 
-        'Are you sure you want to accept this booking?' : 
-        (status === 'rejected' ? 'Are you sure you want to reject this booking?' : 
-        'Mark this booking as completed?');
-    
-    if (!confirm(confirmMessage)) return;
-    
-    const formData = new FormData();
-    formData.append('action', 'update_status');
-    formData.append('booking_id', bookingId);
-    formData.append('status', status);
-    
-    fetch('booking_handler.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert(data.message);
-            loadBookings(); // Reload bookings
-        } else {
-            alert('Error: ' + data.message);
+    const confirmMessages = {
+        'accepted': {
+            title: 'Accept Booking',
+            message: 'Are you sure you want to accept this booking?',
+            type: 'info',
+            confirmClass: 'primary'
+        },
+        'rejected': {
+            title: 'Reject Booking',
+            message: 'Are you sure you want to reject this booking?',
+            type: 'danger',
+            confirmClass: 'danger'
+        },
+        'completed': {
+            title: 'Mark as Completed',
+            message: 'Mark this booking as completed?',
+            type: 'info',
+            confirmClass: 'primary'
         }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('An error occurred. Please try again.');
+    };
+    
+    const config = confirmMessages[status];
+    
+    showConfirm({
+        title: config.title,
+        message: config.message,
+        type: config.type,
+        confirmClass: config.confirmClass,
+        confirmText: status === 'rejected' ? 'Reject' : 'Confirm',
+        cancelText: 'Cancel'
+    }).then(confirmed => {
+        if (!confirmed) return;
+        
+        const formData = new FormData();
+        formData.append('action', 'update_status');
+        formData.append('booking_id', bookingId);
+        formData.append('status', status);
+        
+        fetch('booking_handler.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (status === 'accepted') {
+                    showSuccess(data.message, 'Booking Accepted');
+                } else if (status === 'rejected') {
+                    showInfo('Booking has been rejected', 'Booking Rejected');
+                } else {
+                    showSuccess(data.message, 'Status Updated');
+                }
+                loadBookings(); // Reload bookings
+            } else {
+                showError(data.message, 'Update Failed');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('An error occurred. Please try again.', 'Connection Error');
+        });
     });
 }
 </script>
+<script src="js/notifications.js"></script>
 </body>
 </html>

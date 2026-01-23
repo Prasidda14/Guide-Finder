@@ -69,6 +69,7 @@ if ($result && $result->num_rows > 0) {
     <title>Find Your Guide - Tourist Guide</title>
     <link rel="stylesheet" href="css/header.css">
     <link rel="stylesheet" href="css/guides.css">
+    <link rel="stylesheet" href="css/notifications.css">
     <style>
         .booking-form-container { padding: 1rem; }
         .booking-form-container h2 { margin-bottom: 0.5rem; color: #2d3748; }
@@ -355,11 +356,11 @@ function closeModal() {
 
 function bookGuide(guideId) {
     <?php if (!isset($_SESSION['user_id'])): ?>
-        alert('Please login to book a guide');
-        window.location.href = 'Login.php';
+        showWarning('Please login to book a guide', 'Authentication Required');
+        setTimeout(() => window.location.href = 'Login.php', 2000);
         return;
     <?php elseif (isset($_SESSION['user_type']) && $_SESSION['user_type'] !== 'traveller'): ?>
-        alert('Only travellers can book guides');
+        showWarning('Only travellers can book guides', 'Access Denied');
         return;
     <?php endif; ?>
     
@@ -494,19 +495,19 @@ function submitBooking(event, guideId) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            alert(data.message);
+            showSuccess(data.message, 'Booking Requested');
             closeModal();
             // Optionally redirect to traveller dashboard
-            window.location.href = 'traveller_dashboard.php';
+            setTimeout(() => window.location.href = 'traveller_dashboard.php', 1500);
         } else {
-            alert('Error: ' + data.message);
+            showError(data.message, 'Booking Failed');
             submitBtn.disabled = false;
             submitBtn.textContent = 'Request Booking';
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('An error occurred. Please try again.');
+        showError('An error occurred. Please try again.', 'Connection Error');
         submitBtn.disabled = false;
         submitBtn.textContent = 'Request Booking';
     });
@@ -585,6 +586,7 @@ document.addEventListener('keydown', function(e) {
 });
 </script>
 
+<script src="js/notifications.js"></script>
 </body>
 </html>
 <?php $conn->close(); ?>

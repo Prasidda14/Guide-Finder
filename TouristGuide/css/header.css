@@ -165,7 +165,7 @@ nav {
 /* Notification badge */
 .notification-dot {
     position: absolute;
-    top: 8px;
+    top: 1px;
     right: 8px;
     width: 10px;
     height: 10px;
