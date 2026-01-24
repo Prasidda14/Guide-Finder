@@ -107,7 +107,17 @@ if (isset($_FILES['profile_pic']) && $_FILES['profile_pic']['error'] === UPLOAD_
 // Fetch user info
 $result = $conn->query("SELECT username, email, dob, gender, profile_pic, user_type FROM users WHERE id=$user_id");
 $user = $result->fetch_assoc();
-$profilePicUrl = $user['profile_pic'] ? 'uploads/profile_pics/' . $user['profile_pic'] : 'img/default_profile.png';
+// Handle both full paths and filenames
+$pic = $user['profile_pic'];
+if (!empty($pic)) {
+    if (strpos($pic, 'uploads/') === false && strpos($pic, 'img/') === false) {
+        $profilePicUrl = 'uploads/profile_pics/' . $pic;
+    } else {
+        $profilePicUrl = $pic;
+    }
+} else {
+    $profilePicUrl = 'img/default_profile.png';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

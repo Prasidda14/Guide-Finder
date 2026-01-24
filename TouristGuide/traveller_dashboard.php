@@ -146,9 +146,15 @@ function createBookingCard(booking) {
     const statusClass = `status-${booking.status}`;
     const cardClass = booking.status;
     
-    const profilePic = booking.guide_profile_pic ? 
-        `uploads/profile_pics/${booking.guide_profile_pic}` : 
-        'img/default_profile.png';
+    // Handle both full paths and filenames
+    let profilePic = 'img/default_profile.png';
+    if (booking.guide_profile_pic) {
+        if (booking.guide_profile_pic.includes('uploads/') || booking.guide_profile_pic.includes('img/')) {
+            profilePic = booking.guide_profile_pic;
+        } else {
+            profilePic = 'uploads/profile_pics/' + booking.guide_profile_pic;
+        }
+    }
     
     let statusMessage = '';
     if (booking.status === 'pending') {

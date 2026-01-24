@@ -148,7 +148,14 @@ $conn->close();
                                 <td>
                                     <div class="user-info">
                                         <?php if (!empty($user['profile_pic'])): ?>
-                                            <img src="<?php echo htmlspecialchars($user['profile_pic']); ?>" 
+                                            <?php 
+                                                // Handle both full paths and filenames
+                                                $pic_path = $user['profile_pic'];
+                                                if (strpos($pic_path, 'uploads/') === false && strpos($pic_path, 'img/') === false) {
+                                                    $pic_path = 'uploads/profile_pics/' . $pic_path;
+                                                }
+                                            ?>
+                                            <img src="<?php echo htmlspecialchars($pic_path); ?>" 
                                                  alt="Profile" class="profile-pic">
                                         <?php else: ?>
                                             <div class="profile-pic" style="background: #667eea; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">

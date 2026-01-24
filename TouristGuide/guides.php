@@ -134,7 +134,17 @@ if ($result && $result->num_rows > 0) {
                 </div>
             <?php else: ?>
                 <?php foreach ($guides as $guide): 
-                    $profilePicUrl = !empty($guide['profile_pic']) ? 'uploads/profile_pics/' . $guide['profile_pic'] : 'img/default_profile.png';
+                    // Handle both full paths and filenames
+                    $pic = $guide['profile_pic'];
+                    if (!empty($pic)) {
+                        if (strpos($pic, 'uploads/') === false && strpos($pic, 'img/') === false) {
+                            $profilePicUrl = 'uploads/profile_pics/' . $pic;
+                        } else {
+                            $profilePicUrl = $pic;
+                        }
+                    } else {
+                        $profilePicUrl = 'img/default_profile.png';
+                    }
                     $rating = floatval($guide['rating']);
                     $fullStars = floor($rating);
                     $halfStar = ($rating - $fullStars) >= 0.5 ? 1 : 0;
@@ -226,7 +236,15 @@ function showGuideDetails(guideId) {
     const guide = guidesData.find(g => g.id == guideId);
     if (!guide) return;
 
-    const profilePicUrl = guide.profile_pic ? 'uploads/profile_pics/' + guide.profile_pic : 'img/default_profile.png';
+    // Handle both full paths and filenames
+    let profilePicUrl = 'img/default_profile.png';
+    if (guide.profile_pic) {
+        if (guide.profile_pic.includes('uploads/') || guide.profile_pic.includes('img/')) {
+            profilePicUrl = guide.profile_pic;
+        } else {
+            profilePicUrl = 'uploads/profile_pics/' + guide.profile_pic;
+        }
+    }
     const rating = parseFloat(guide.rating);
     const fullStars = Math.floor(rating);
     const halfStar = (rating - fullStars) >= 0.5 ? 1 : 0;
