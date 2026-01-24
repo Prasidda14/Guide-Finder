@@ -35,7 +35,7 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
         
         <nav id="nav-menu" class="nav-menu" aria-label="Primary">
             <?php
-            // Determine Home button link
+            
             $homeLink = 'index.php';
             if ($isLoggedIn && isset($_SESSION['user_type'])) {
                 if ($_SESSION['user_type'] === 'traveller') {

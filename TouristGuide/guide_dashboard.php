@@ -14,50 +14,9 @@ $username = $_SESSION['username'] ?? '';
     <title>Guide Dashboard - Tourist Guide</title>
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/guide_dashboard.css">
     <link rel="stylesheet" href="css/notifications.css">
-    <style>
-        .dashboard-container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(102,126,234,0.08); margin-top: 120px; }
-        .dashboard-title { font-size: 2rem; margin-bottom: 0.5rem; color: #764ba2; }
-        .dashboard-subtitle { color: #718096; margin-bottom: 2rem; }
-        .dashboard-section { margin-bottom: 2rem; }
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
-        .section-header h2 { margin: 0; color: #2d3748; }
-        .notification-badge { background: #ff6b6b; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem; font-weight: 600; }
-        .bookings-grid { display: grid; gap: 1.5rem; }
-        .booking-card { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; transition: transform 0.2s, box-shadow 0.2s; }
-        .booking-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        .booking-card.pending { border-left: 4px solid #f59e0b; }
-        .booking-card.accepted { border-left: 4px solid #10b981; }
-        .booking-card.rejected { border-left: 4px solid #ef4444; }
-        .booking-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem; }
-        .booking-traveller { font-size: 1.25rem; font-weight: 600; color: #2d3748; }
-        .booking-status { padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem; font-weight: 600; text-transform: uppercase; }
-        .status-pending { background: #fef3c7; color: #f59e0b; }
-        .status-accepted { background: #d1fae5; color: #10b981; }
-        .status-rejected { background: #fee2e2; color: #ef4444; }
-        .status-completed { background: #dbeafe; color: #3b82f6; }
-        .booking-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
-        .detail-item { display: flex; align-items: center; gap: 0.5rem; color: #4a5568; }
-        .detail-item svg { flex-shrink: 0; color: #667eea; }
-        .trip-details { background: white; padding: 1rem; border-radius: 8px; margin: 1rem 0; color: #4a5568; }
-        .booking-actions { display: flex; gap: 1rem; margin-top: 1rem; }
-        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
-        .btn-accept { background: #10b981; color: white; }
-        .btn-accept:hover { background: #059669; }
-        .btn-reject { background: #ef4444; color: white; }
-        .btn-reject:hover { background: #dc2626; }
-        .btn-complete { background: #3b82f6; color: white; }
-        .btn-complete:hover { background: #2563eb; }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .empty-state { text-align: center; padding: 3rem; color: #718096; }
-        .empty-state svg { margin: 0 auto 1rem; opacity: 0.5; }
-        .loading { text-align: center; padding: 2rem; color: #718096; }
-        .tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; }
-        .tab { padding: 0.75rem 1.5rem; background: none; border: none; cursor: pointer; font-weight: 600; color: #718096; transition: all 0.3s; position: relative; }
-        .tab.active { color: #764ba2; }
-        .tab.active::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background: #764ba2; }
-        .tab:hover { color: #764ba2; }
-    </style>
+      
 </head>
 <body>
 <?php include 'includes/header.php'; ?>
@@ -224,6 +183,14 @@ function createBookingCard(booking) {
                 <div class="trip-details">
                     <strong>Trip Details:</strong><br>
                     ${booking.trip_details}
+                </div>
+            ` : ''}
+            
+            ${booking.status === 'cancelled' && booking.cancellation_reason ? `
+                <div class="cancellation-notice">
+                    <strong>⚠️ Cancelled by Traveller</strong>
+                    <div style="margin-top: 0.5rem;"><strong>Reason:</strong> ${booking.cancellation_reason}</div>
+                    ${booking.cancelled_by === 'traveller' ? '<div style="margin-top: 0.5rem; font-size: 0.875rem;"></div>' : ''}
                 </div>
             ` : ''}
             

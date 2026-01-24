@@ -106,214 +106,8 @@ $conn->close();
     <title>Booking Management - Admin Panel</title>
     <link rel="stylesheet" href="css/admin.css">
     <link rel="stylesheet" href="css/notifications.css">
-    <style>
-        /* Booking-specific styles */
+    <link rel="stylesheet" href="css/admin_booking.css">
 
-        .filters {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .filter-btn {
-            padding: 10px 20px;
-            border: 2px solid #667eea;
-            background: white;
-            color: #667eea;
-            border-radius: 25px;
-            cursor: pointer;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.3s;
-        }
-
-        .filter-btn:hover, .filter-btn.active {
-            background: #667eea;
-            color: white;
-        }
-
-        .bookings-grid {
-            display: grid;
-            gap: 20px;
-        }
-
-        .booking-card {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 25px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-            transition: all 0.3s;
-        }
-
-        .booking-card:hover {
-            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
-            transform: translateY(-2px);
-        }
-
-        .booking-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: start;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #dee2e6;
-        }
-
-        .booking-id {
-            font-size: 20px;
-            font-weight: bold;
-            color: #333;
-        }
-
-        .status-badge {
-            padding: 6px 15px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-
-        .status-pending {
-            background: #ffc107;
-            color: #000;
-        }
-
-        .status-accepted {
-            background: #28a745;
-            color: white;
-        }
-
-        .status-rejected {
-            background: #dc3545;
-            color: white;
-        }
-
-        .status-completed {
-            background: #17a2b8;
-            color: white;
-        }
-
-        .status-cancelled {
-            background: #6c757d;
-            color: white;
-        }
-
-        .booking-details {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        .detail-section {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-        }
-
-        .detail-section h3 {
-            color: #667eea;
-            margin-bottom: 10px;
-            font-size: 16px;
-        }
-
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .detail-row:last-child {
-            border-bottom: none;
-        }
-
-        .detail-label {
-            font-weight: 600;
-            color: #666;
-        }
-
-        .detail-value {
-            color: #333;
-        }
-
-        .actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s;
-            text-decoration: none;
-            display: inline-block;
-        }
-
-        .btn-approve {
-            background: #28a745;
-            color: white;
-        }
-
-        .btn-approve:hover {
-            background: #218838;
-        }
-
-        .btn-reject {
-            background: #dc3545;
-            color: white;
-        }
-
-        .btn-reject:hover {
-            background: #c82333;
-        }
-
-        .btn-complete {
-            background: #17a2b8;
-            color: white;
-        }
-
-        .btn-complete:hover {
-            background: #138496;
-        }
-
-        .btn-delete {
-            background: #6c757d;
-            color: white;
-        }
-
-        .btn-delete:hover {
-            background: #5a6268;
-        }
-
-        .trip-details {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-        }
-
-        .trip-details h4 {
-            color: #667eea;
-            margin-bottom: 10px;
-        }
-
-        .no-bookings {
-            text-align: center;
-            padding: 60px 20px;
-            color: #666;
-        }
-
-        .no-bookings h2 {
-            margin-bottom: 10px;
-            color: #999;
-        }
-    </style>
 </head>
 <body>
     <div class="container">
@@ -432,47 +226,67 @@ $conn->close();
                                 </div>
                             <?php endif; ?>
 
+                            <?php if ($booking['status'] === 'cancelled' && !empty($booking['cancellation_reason'])): ?>
+                                <div class="cancellation-notice">
+                                    <h4>⚠️ Booking Cancelled</h4>
+                                    <p><strong>Cancelled By:</strong> <?php echo ucfirst($booking['cancelled_by'] ?? 'Unknown'); ?></p>
+                                    <p><strong>Reason:</strong> <?php echo nl2br(htmlspecialchars($booking['cancellation_reason'])); ?></p>
+                                </div>
+                            <?php endif; ?>
+
                             <div class="actions">
-                                <?php if ($booking['status'] !== 'accepted'): ?>
-                                    <form method="POST" style="display: inline;" onsubmit="updateBookingStatus(<?php echo $booking['id']; ?>, 'accepted', event)">
-                                        <input type="hidden" name="action" value="update_status">
+                                <?php if ($booking['status'] === 'completed' || $booking['status'] === 'cancelled'): ?>
+                                    <!-- Only show delete button for completed and cancelled bookings -->
+                                    <form method="POST" style="display: inline;" onsubmit="deleteBooking(<?php echo $booking['id']; ?>, event)">
+                                        <input type="hidden" name="action" value="delete_booking">
                                         <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
-                                        <input type="hidden" name="status" value="accepted">
-                                        <button type="submit" class="btn btn-approve">
-                                            ✓ Approve
+                                        <button type="submit" class="btn btn-delete">
+                                            🗑️ Delete
+                                        </button>
+                                    </form>
+                                <?php else: ?>
+                                    <!-- Show approve/reject/complete buttons for non-completed bookings -->
+                                    <?php if ($booking['status'] !== 'accepted'): ?>
+                                        <form method="POST" style="display: inline;" onsubmit="updateBookingStatus(<?php echo $booking['id']; ?>, 'accepted', event)">
+                                            <input type="hidden" name="action" value="update_status">
+                                            <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
+                                            <input type="hidden" name="status" value="accepted">
+                                            <button type="submit" class="btn btn-approve">
+                                                ✓ Approve
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+
+                                    <?php if ($booking['status'] !== 'rejected'): ?>
+                                        <form method="POST" style="display: inline;" onsubmit="updateBookingStatus(<?php echo $booking['id']; ?>, 'rejected', event)">
+                                            <input type="hidden" name="action" value="update_status">
+                                            <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
+                                            <input type="hidden" name="status" value="rejected">
+                                            <button type="submit" class="btn btn-reject">
+                                                ✗ Reject
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+
+                                    <?php if ($booking['status'] === 'accepted'): ?>
+                                        <form method="POST" style="display: inline;" onsubmit="updateBookingStatus(<?php echo $booking['id']; ?>, 'completed', event)">
+                                            <input type="hidden" name="action" value="update_status">
+                                            <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
+                                            <input type="hidden" name="status" value="completed">
+                                            <button type="submit" class="btn btn-complete">
+                                                ✓ Mark Complete
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+
+                                    <form method="POST" style="display: inline;" onsubmit="deleteBooking(<?php echo $booking['id']; ?>, event)">
+                                        <input type="hidden" name="action" value="delete_booking">
+                                        <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
+                                        <button type="submit" class="btn btn-delete">
+                                            🗑️ Delete
                                         </button>
                                     </form>
                                 <?php endif; ?>
-
-                                <?php if ($booking['status'] !== 'rejected'): ?>
-                                    <form method="POST" style="display: inline;" onsubmit="updateBookingStatus(<?php echo $booking['id']; ?>, 'rejected', event)">
-                                        <input type="hidden" name="action" value="update_status">
-                                        <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
-                                        <input type="hidden" name="status" value="rejected">
-                                        <button type="submit" class="btn btn-reject">
-                                            ✗ Reject
-                                        </button>
-                                    </form>
-                                <?php endif; ?>
-
-                                <?php if ($booking['status'] === 'accepted'): ?>
-                                    <form method="POST" style="display: inline;" onsubmit="updateBookingStatus(<?php echo $booking['id']; ?>, 'completed', event)">
-                                        <input type="hidden" name="action" value="update_status">
-                                        <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
-                                        <input type="hidden" name="status" value="completed">
-                                        <button type="submit" class="btn btn-complete">
-                                            ✓ Mark Complete
-                                        </button>
-                                    </form>
-                                <?php endif; ?>
-
-                                <form method="POST" style="display: inline;" onsubmit="deleteBooking(<?php echo $booking['id']; ?>, event)">
-                                    <input type="hidden" name="action" value="delete_booking">
-                                    <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
-                                    <button type="submit" class="btn btn-delete">
-                                        🗑️ Delete
-                                    </button>
-                                </form>
                             </div>
                         </div>
                     <?php endwhile; ?>

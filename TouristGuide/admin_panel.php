@@ -51,7 +51,7 @@ $conn->close();
         <div class="header">
             <h1>🛡️ Admin Control Panel</h1>
             <div class="admin-info">
-                <span><strong>Welcome, Admin</strong> (<?php echo htmlspecialchars($_SESSION['email']); ?>)</span>
+                <span><strong>Welcome, Admin</strong></span>
             </div>
         </div>
 

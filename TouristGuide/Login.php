@@ -53,10 +53,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $stmt->execute();
         $result = $stmt->get_result();
 
-        // Check for admin login first
+        
         if ($email === 'prasidda@gmail.com' && $password === 'Prasidda@Admin') {
-            // Admin login
-            $_SESSION['user_id'] = 0; // Special ID for admin
+        
+            $_SESSION['user_id'] = 0;
             $_SESSION['username'] = 'Admin';
             $_SESSION['email'] = $email;
             $_SESSION['user_type'] = 'admin';

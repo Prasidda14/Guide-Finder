@@ -24,12 +24,20 @@ $create_bookings_table = "CREATE TABLE IF NOT EXISTS bookings (
     total_cost DECIMAL(10, 2) NOT NULL,
     status ENUM('pending', 'accepted', 'rejected', 'completed', 'cancelled') DEFAULT 'pending',
     trip_details TEXT,
+    cancellation_reason TEXT,
+    cancelled_by ENUM('traveller', 'guide', 'admin') DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (traveller_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (guide_id) REFERENCES users(id) ON DELETE CASCADE
 )";
 $conn->query($create_bookings_table);
+
+// Add cancellation_reason column if it doesn't exist
+$add_cancellation_reason = "ALTER TABLE bookings 
+    ADD COLUMN IF NOT EXISTS cancellation_reason TEXT,
+    ADD COLUMN IF NOT EXISTS cancelled_by ENUM('traveller', 'guide', 'admin') DEFAULT NULL";
+$conn->query($add_cancellation_reason);
 
 // Handle different actions
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
@@ -40,6 +48,9 @@ switch ($action) {
         break;
     case 'update_status':
         updateBookingStatus($conn);
+        break;
+    case 'cancel_booking':
+        cancelBooking($conn);
         break;
     case 'get_bookings':
         getBookings($conn);
@@ -256,5 +267,69 @@ function getPendingCount($conn) {
     $result = $stmt->get_result()->fetch_assoc();
     
     echo json_encode(['success' => true, 'count' => $result['count']]);
+}
+
+function cancelBooking($conn) {
+    if (!isset($_SESSION['user_id']) || $_SESSION['user_type'] !== 'traveller') {
+        echo json_encode(['success' => false, 'message' => 'Only travellers can cancel their bookings']);
+        return;
+    }
+
+    $booking_id = intval($_POST['booking_id'] ?? 0);
+    $cancellation_reason = trim($_POST['cancellation_reason'] ?? '');
+    $traveller_id = $_SESSION['user_id'];
+
+    if ($booking_id <= 0) {
+        echo json_encode(['success' => false, 'message' => 'Invalid booking ID']);
+        return;
+    }
+
+    if (empty($cancellation_reason)) {
+        echo json_encode(['success' => false, 'message' => 'Please provide a reason for cancellation']);
+        return;
+    }
+
+    // Get booking details and verify it belongs to this traveller
+    $check_stmt = $conn->prepare("SELECT status, guide_id FROM bookings WHERE id = ? AND traveller_id = ?");
+    $check_stmt->bind_param("ii", $booking_id, $traveller_id);
+    $check_stmt->execute();
+    $result = $check_stmt->get_result();
+
+    if ($result->num_rows === 0) {
+        echo json_encode(['success' => false, 'message' => 'Booking not found or does not belong to you']);
+        return;
+    }
+
+    $booking = $result->fetch_assoc();
+    $previous_status = $booking['status'];
+
+    // Only allow cancellation of pending or accepted bookings
+    if (!in_array($booking['status'], ['pending', 'accepted'])) {
+        echo json_encode(['success' => false, 'message' => 'This booking cannot be cancelled']);
+        return;
+    }
+
+    // Update booking status to cancelled
+    $update_stmt = $conn->prepare("UPDATE bookings SET status = 'cancelled', cancellation_reason = ?, cancelled_by = 'traveller' WHERE id = ?");
+    $update_stmt->bind_param("si", $cancellation_reason, $booking_id);
+    
+    if ($update_stmt->execute()) {
+        // If the booking was already accepted by the guide, we should notify them
+        $notification_sent = false;
+        if ($previous_status === 'accepted') {
+            // Here you can add notification logic (email, in-app notification, etc.)
+            // For now, we'll just flag it
+            $notification_sent = true;
+        }
+        
+        echo json_encode([
+            'success' => true, 
+            'message' => 'Booking cancelled successfully',
+            'was_accepted' => $previous_status === 'accepted',
+            'notification_sent' => $notification_sent
+        ]);
+    } else {
+        echo json_encode(['success' => false, 'message' => 'Failed to cancel booking']);
+    }
 }
 ?>

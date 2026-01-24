@@ -14,52 +14,9 @@ $username = $_SESSION['username'] ?? '';
     <title>Traveller Dashboard - Tourist Guide</title>
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/traveller_dashboard.css">
     <link rel="stylesheet" href="css/notifications.css">
-    <style>
-        .dashboard-container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(102,126,234,0.08); margin-top: 120px; }
-        .dashboard-title { font-size: 2rem; margin-bottom: 0.5rem; color: #667eea; }
-        .dashboard-subtitle { color: #718096; margin-bottom: 2rem; }
-        .dashboard-section { margin-bottom: 2rem; }
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
-        .section-header h2 { margin: 0; color: #2d3748; }
-        .btn-primary { background: #667eea; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block; transition: background 0.3s; }
-        .btn-primary:hover { background: #5568d3; }
-        .bookings-grid { display: grid; gap: 1.5rem; }
-        .booking-card { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; transition: transform 0.2s, box-shadow 0.2s; display: flex; gap: 1.5rem; }
-        .booking-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        .booking-card.pending { border-left: 4px solid #f59e0b; }
-        .booking-card.accepted { border-left: 4px solid #10b981; }
-        .booking-card.rejected { border-left: 4px solid #ef4444; }
-        .booking-card.completed { border-left: 4px solid #3b82f6; }
-        .guide-avatar { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
-        .booking-content { flex: 1; }
-        .booking-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem; }
-        .guide-name { font-size: 1.25rem; font-weight: 600; color: #2d3748; margin-bottom: 0.25rem; }
-        .guide-info { color: #718096; font-size: 0.875rem; text-transform: capitalize; }
-        .booking-status { padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem; font-weight: 600; text-transform: uppercase; }
-        .status-pending { background: #fef3c7; color: #f59e0b; }
-        .status-accepted { background: #d1fae5; color: #10b981; }
-        .status-rejected { background: #fee2e2; color: #ef4444; }
-        .status-completed { background: #dbeafe; color: #3b82f6; }
-        .booking-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 1rem 0; }
-        .detail-item { display: flex; align-items: center; gap: 0.5rem; color: #4a5568; font-size: 0.875rem; }
-        .detail-item svg { flex-shrink: 0; color: #667eea; }
-        .guide-contact { background: white; padding: 1rem; border-radius: 8px; margin-top: 1rem; }
-        .contact-row { display: flex; align-items: center; gap: 0.5rem; color: #4a5568; font-size: 0.875rem; margin: 0.5rem 0; }
-        .contact-row svg { color: #667eea; }
-        .empty-state { text-align: center; padding: 3rem; color: #718096; }
-        .empty-state svg { margin: 0 auto 1rem; opacity: 0.5; }
-        .loading { text-align: center; padding: 2rem; color: #718096; }
-        .tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; }
-        .tab { padding: 0.75rem 1.5rem; background: none; border: none; cursor: pointer; font-weight: 600; color: #718096; transition: all 0.3s; position: relative; }
-        .tab.active { color: #667eea; }
-        .tab.active::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background: #667eea; }
-        .tab:hover { color: #667eea; }
-        .status-message { padding: 0.75rem; border-radius: 8px; margin-top: 1rem; }
-        .status-message.pending { background: #fef3c7; color: #92400e; }
-        .status-message.accepted { background: #d1fae5; color: #065f46; }
-        .status-message.rejected { background: #fee2e2; color: #991b1b; }
-    </style>
+       
 </head>
 <body>
 <?php include 'includes/header.php'; ?>
@@ -86,6 +43,27 @@ $username = $_SESSION['username'] ?? '';
         </div>
     </div>
 </main>
+
+<!-- Cancellation Modal -->
+<div id="cancelModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Cancel Booking</h2>
+            <span class="close" onclick="closeCancelModal()">&times;</span>
+        </div>
+        <form id="cancelForm" onsubmit="submitCancellation(event)">
+            <input type="hidden" id="cancel_booking_id" name="booking_id">
+            <div class="form-group">
+                <label for="cancellation_reason">Please provide a reason for cancellation: <span style="color: red;">*</span></label>
+                <textarea id="cancellation_reason" name="cancellation_reason" required placeholder="e.g., Change in travel plans, found alternative guide, etc."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeCancelModal()">Keep Booking</button>
+                <button type="submit" class="btn-submit">Confirm Cancellation</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <script>
 let allBookings = [];
@@ -179,6 +157,11 @@ function createBookingCard(booking) {
         statusMessage = '<div class="status-message accepted">✓ Booking confirmed! Your guide is ready</div>';
     } else if (booking.status === 'rejected') {
         statusMessage = '<div class="status-message rejected">✗ Booking was not accepted by the guide</div>';
+    } else if (booking.status === 'cancelled') {
+        statusMessage = '<div class="status-message cancelled">✗ Booking has been cancelled</div>';
+        if (booking.cancellation_reason) {
+            statusMessage += `<div style="margin-top: 0.5rem; font-size: 0.875rem; color: #6b7280;"><strong>Reason:</strong> ${booking.cancellation_reason}</div>`;
+        }
     }
     
     const contactInfo = booking.status === 'accepted' ? `
@@ -198,6 +181,13 @@ function createBookingCard(booking) {
                 <span>${booking.guide_email}</span>
             </div>
         </div>
+    ` : '';
+    
+    // Add cancel button for pending and accepted bookings
+    const cancelButton = (booking.status === 'pending' || booking.status === 'accepted') ? `
+        <button class="btn-cancel" onclick="openCancelModal(${booking.id}, '${booking.guide_name}')">
+            ✗ Cancel Booking
+        </button>
     ` : '';
     
     return `
@@ -242,9 +232,76 @@ function createBookingCard(booking) {
                 
                 ${statusMessage}
                 ${contactInfo}
+                ${cancelButton}
             </div>
         </div>
     `;
+}
+
+function openCancelModal(bookingId, guideName) {
+    document.getElementById('cancel_booking_id').value = bookingId;
+    document.getElementById('cancellation_reason').value = '';
+    document.getElementById('cancelModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeCancelModal() {
+    document.getElementById('cancelModal').classList.remove('show');
+    document.body.style.overflow = 'auto';
+}
+
+function submitCancellation(event) {
+    event.preventDefault();
+    
+    const bookingId = document.getElementById('cancel_booking_id').value;
+    const reason = document.getElementById('cancellation_reason').value.trim();
+    
+    if (!reason) {
+        alert('Please provide a reason for cancellation');
+        return;
+    }
+    
+    if (!confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) {
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('action', 'cancel_booking');
+    formData.append('booking_id', bookingId);
+    formData.append('cancellation_reason', reason);
+    
+    fetch('booking_handler.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeCancelModal();
+            
+            let message = 'Booking cancelled successfully!';
+            if (data.was_accepted) {
+                message += ' The guide has been notified about this cancellation.';
+            }
+            
+            alert(message);
+            loadBookings(); // Reload bookings
+        } else {
+            alert('Error: ' + (data.message || 'Failed to cancel booking'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while cancelling the booking');
+    });
+}
+
+// Close modal when clicking outside of it
+window.onclick = function(event) {
+    const modal = document.getElementById('cancelModal');
+    if (event.target === modal) {
+        closeCancelModal();
+    }
 }
 </script>
 <script src="js/notifications.js"></script>

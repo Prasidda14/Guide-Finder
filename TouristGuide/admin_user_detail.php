@@ -96,238 +96,10 @@ $conn->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Details - <?php echo htmlspecialchars($user['username']); ?></title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/admin_user_details.css">
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            overflow: hidden;
-        }
-
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .header h1 {
-            font-size: 28px;
-            font-weight: 600;
-        }
-
-        .back-btn {
-            background: rgba(255,255,255,0.2);
-            color: white;
-            padding: 10px 20px;
-            border: 2px solid white;
-            border-radius: 25px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        .back-btn:hover {
-            background: white;
-            color: #667eea;
-        }
-
-        .content {
-            padding: 30px;
-        }
-
-        .user-header {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-            margin-bottom: 30px;
-            padding: 25px;
-            background: #f8f9fa;
-            border-radius: 10px;
-        }
-
-        .profile-pic-large {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 5px solid #667eea;
-        }
-
-        .profile-placeholder {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            background: #667eea;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 48px;
-            font-weight: bold;
-            border: 5px solid #667eea;
-        }
-
-        .user-info-header {
-            flex: 1;
-        }
-
-        .user-info-header h2 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 32px;
-        }
-
-        .user-type-badge {
-            display: inline-block;
-            padding: 6px 15px;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: bold;
-            text-transform: uppercase;
-            margin-bottom: 15px;
-        }
-
-        .badge-traveller {
-            background: #17a2b8;
-            color: white;
-        }
-
-        .badge-guide {
-            background: #28a745;
-            color: white;
-        }
-
-        .sections-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .section-card {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 25px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-        }
-
-        .section-card h3 {
-            color: #667eea;
-            margin-bottom: 20px;
-            font-size: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #667eea;
-        }
-
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 12px 0;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        .detail-row:last-child {
-            border-bottom: none;
-        }
-
-        .detail-label {
-            font-weight: 600;
-            color: #666;
-        }
-
-        .detail-value {
-            color: #333;
-            font-weight: 500;
-            text-align: right;
-            max-width: 60%;
-            word-wrap: break-word;
-        }
-
-        .raw-data {
-            background: #2d2d2d;
-            color: #f8f8f2;
-            padding: 20px;
-            border-radius: 8px;
-            font-family: 'Courier New', monospace;
-            font-size: 13px;
-            overflow-x: auto;
-            margin-top: 20px;
-        }
-
-        .raw-data h3 {
-            color: #f8f8f2;
-            margin-bottom: 15px;
-        }
-
-        .raw-data pre {
-            margin: 0;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-        }
-
-        .bookings-section {
-            margin-top: 30px;
-        }
-
-        .bookings-section h3 {
-            color: #667eea;
-            margin-bottom: 20px;
-            font-size: 24px;
-        }
-
-        .booking-item {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            border-left: 4px solid #667eea;
-        }
-
-        .booking-item-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .status-badge {
-            padding: 5px 12px;
-            border-radius: 15px;
-            font-size: 11px;
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-
-        .status-pending { background: #ffc107; color: #000; }
-        .status-accepted { background: #28a745; color: white; }
-        .status-rejected { background: #dc3545; color: white; }
-        .status-completed { background: #17a2b8; color: white; }
-        .status-cancelled { background: #6c757d; color: white; }
-
-        .no-data {
-            text-align: center;
-            padding: 40px;
-            color: #999;
-        }
-    </style>
+   
 </head>
 <body>
     <div class="container">
@@ -493,7 +265,7 @@ $conn->close();
             </div>
 
             <!-- Raw Database Data -->
-            <div class="raw-data">
+            <!-- <div class="raw-data">
                 <h3>🔍 Raw Database Data (All Fields)</h3>
                 <pre><?php 
                     echo "=== USERS TABLE DATA ===\n";
@@ -512,7 +284,7 @@ $conn->close();
                         }
                     }
                 ?></pre>
-            </div>
+            </div> -->
         </div>
     </div>
 </body>
