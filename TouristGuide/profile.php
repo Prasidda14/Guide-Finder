@@ -215,8 +215,8 @@ if (!empty($pic)) {
                     <div class="info-card">
                         <div class="info-label">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <path d="M12 6v6l4 2"></path>
+                                <path d="M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"></path>
+                                <path d="M12 12v10M9 15h6"></path>
                             </svg>
                             Gender
                         </div>

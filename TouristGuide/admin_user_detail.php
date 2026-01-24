@@ -164,6 +164,10 @@ $conn->close();
                         <span class="detail-value"><?php echo ucfirst($user['gender'] ?? 'Not specified'); ?></span>
                     </div>
                     <div class="detail-row">
+                        <span class="detail-label">Phone:</span>
+                        <span class="detail-value"><?php echo htmlspecialchars($user['phone'] ?? 'Not provided'); ?></span>
+                    </div>
+                    <div class="detail-row">
                         <span class="detail-label">User Type:</span>
                         <span class="detail-value"><?php echo ucfirst($user['user_type']); ?></span>
                     </div>
