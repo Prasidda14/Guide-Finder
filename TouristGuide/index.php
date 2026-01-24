@@ -20,5 +20,8 @@
 			</div>
 		</div>
 	</main>
+	<footer style="background:#222; color:#fff; text-align:center; padding:1em 0; position:fixed; width:100%; bottom:0;">
+    &copy; 2026 Your Website Name. All rights reserved.
+</footer>
 </body>
 </html>
