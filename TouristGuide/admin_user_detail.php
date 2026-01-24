@@ -110,8 +110,14 @@ $conn->close();
 
         <div class="content">
             <div class="user-header">
-                <?php if (!empty($user['profile_pic'])): ?>
-                    <img src="<?php echo htmlspecialchars($user['profile_pic']); ?>" alt="Profile" class="profile-pic-large">
+                <?php if (!empty($user['profile_pic'])): 
+                    // Handle both full paths and filenames
+                    $profile_pic_path = $user['profile_pic'];
+                    if (!str_contains($profile_pic_path, 'uploads/') && !str_contains($profile_pic_path, 'img/')) {
+                        $profile_pic_path = 'uploads/profile_pics/' . $profile_pic_path;
+                    }
+                ?>
+                    <img src="<?php echo htmlspecialchars($profile_pic_path); ?>" alt="Profile" class="profile-pic-large">
                 <?php else: ?>
                     <div class="profile-placeholder">
                         <?php echo strtoupper(substr($user['username'], 0, 1)); ?>
