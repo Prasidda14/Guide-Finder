@@ -5,8 +5,7 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-// Database connection (update with your DB credentials)
-
+// Database connection
 $servername = "localhost";
 $username = "root";
 $password = "";
@@ -17,42 +16,96 @@ if ($conn->connect_error) {
 }
 
 $user_id = $_SESSION['user_id'];
+$success_message = '';
+$error_message = '';
+
+// Debug: Check if form was submitted
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    error_log("POST received: " . print_r($_POST, true));
+    // Temporary debug display
+    if (!isset($_POST['update_profile'])) {
+        $error_message = 'Form submitted but update_profile button not found in POST data. POST keys: ' . implode(', ', array_keys($_POST));
+    }
+}
 
 // Handle profile update
-$updateMsg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
-    $username = $conn->real_escape_string($_POST['username']);
-    $email = $conn->real_escape_string($_POST['email']);
-    $gender = $conn->real_escape_string($_POST['gender']);
-    $sql = "UPDATE users SET username='$username', email='$email', gender='$gender' WHERE id=$user_id";
-    if ($conn->query($sql)) {
-        $updateMsg = 'Profile updated successfully!';
-        $_SESSION['username'] = $username;
+    error_log("Update profile triggered");
+    $new_username = $conn->real_escape_string(trim($_POST['username']));
+    $new_email = $conn->real_escape_string(trim($_POST['email']));
+    $new_password = isset($_POST['password']) && !empty($_POST['password']) ? $_POST['password'] : null;
+    
+    // Validate inputs
+    if (empty($new_username) || empty($new_email)) {
+        $error_message = 'Username and email are required.';
+    } elseif (!filter_var($new_email, FILTER_VALIDATE_EMAIL)) {
+        $error_message = 'Invalid email format.';
     } else {
-        $updateMsg = 'Error updating profile.';
+        // Check if email is already taken by another user
+        $check_email = $conn->prepare("SELECT id FROM users WHERE email = ? AND id != ?");
+        $check_email->bind_param("si", $new_email, $user_id);
+        $check_email->execute();
+        if ($check_email->get_result()->num_rows > 0) {
+            $error_message = 'Email is already in use by another account.';
+        } else {
+            // Update profile
+            if ($new_password) {
+                $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
+                $stmt = $conn->prepare("UPDATE users SET username = ?, email = ?, password = ? WHERE id = ?");
+                $stmt->bind_param("sssi", $new_username, $new_email, $hashed_password, $user_id);
+            } else {
+                $stmt = $conn->prepare("UPDATE users SET username = ?, email = ? WHERE id = ?");
+                $stmt->bind_param("ssi", $new_username, $new_email, $user_id);
+            }
+            
+            if ($stmt->execute()) {
+                if ($stmt->affected_rows > 0 || $stmt->affected_rows === 0) {
+                    $_SESSION['username'] = $new_username;
+                    $_SESSION['email'] = $new_email;
+                    $success_message = 'Profile updated successfully!';
+                } else {
+                    $error_message = 'No changes were made to your profile.';
+                }
+            } else {
+                $error_message = 'Error updating profile: ' . $stmt->error;
+            }
+            $stmt->close();
+        }
     }
 }
 
 // Handle profile picture upload
-$profilePicMsg = '';
 if (isset($_FILES['profile_pic']) && $_FILES['profile_pic']['error'] === UPLOAD_ERR_OK) {
-    $targetDir = 'uploads/profile_pics/';
-    if (!is_dir($targetDir)) {
-        mkdir($targetDir, 0777, true);
-    }
-    $ext = pathinfo($_FILES['profile_pic']['name'], PATHINFO_EXTENSION);
-    $fileName = 'user_' . $user_id . '.' . $ext;
-    $targetFile = $targetDir . $fileName;
-    if (move_uploaded_file($_FILES['profile_pic']['tmp_name'], $targetFile)) {
-        $conn->query("UPDATE users SET profile_pic='$fileName' WHERE id=$user_id");
-        $profilePicMsg = 'Profile picture updated!';
+    $allowed_types = ['image/jpeg', 'image/png', 'image/jpg', 'image/gif'];
+    $max_size = 5 * 1024 * 1024; // 5MB
+    
+    if (!in_array($_FILES['profile_pic']['type'], $allowed_types)) {
+        $error_message = 'Invalid file type. Only JPG, PNG, and GIF are allowed.';
+    } elseif ($_FILES['profile_pic']['size'] > $max_size) {
+        $error_message = 'File size must be less than 5MB.';
     } else {
-        $profilePicMsg = 'Failed to upload profile picture.';
+        $targetDir = 'uploads/profile_pics/';
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0777, true);
+        }
+        
+        $ext = strtolower(pathinfo($_FILES['profile_pic']['name'], PATHINFO_EXTENSION));
+        $fileName = 'user_' . $user_id . '_' . time() . '.' . $ext;
+        $targetFile = $targetDir . $fileName;
+        
+        if (move_uploaded_file($_FILES['profile_pic']['tmp_name'], $targetFile)) {
+            $stmt = $conn->prepare("UPDATE users SET profile_pic = ? WHERE id = ?");
+            $stmt->bind_param("si", $fileName, $user_id);
+            $stmt->execute();
+            $success_message = 'Profile picture updated successfully!';
+        } else {
+            $error_message = 'Failed to upload profile picture.';
+        }
     }
 }
 
 // Fetch user info
-$result = $conn->query("SELECT username, email, gender, profile_pic FROM users WHERE id=$user_id");
+$result = $conn->query("SELECT username, email, dob, gender, profile_pic, user_type FROM users WHERE id=$user_id");
 $user = $result->fetch_assoc();
 $profilePicUrl = $user['profile_pic'] ? 'uploads/profile_pics/' . $user['profile_pic'] : 'img/default_profile.png';
 ?>
@@ -61,36 +114,296 @@ $profilePicUrl = $user['profile_pic'] ? 'uploads/profile_pics/' . $user['profile
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>My Profile - Tourist Guide</title>
+    <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/notifications.css">
     <link rel="stylesheet" href="css/profile.css">
 </head>
-<body>
+<body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
 <?php include 'includes/header.php'; ?>
-<div class="profile-container">
-    <h2>Your Profile</h2>
-    <img src="<?php echo htmlspecialchars($profilePicUrl); ?>" alt="Profile Picture" class="profile-pic">
-    <form method="post" enctype="multipart/form-data" class="profile-form">
-        <label>Change Profile Picture:</label><br>
-        <input type="file" name="profile_pic" accept="image/*"><br>
-        <button type="submit">Upload</button>
-        <?php if ($profilePicMsg) echo '<div class="msg">' . htmlspecialchars($profilePicMsg) . '</div>'; ?>
-    </form>
-    <form method="post" class="profile-form">
-        <label>Username:</label>
-        <input type="text" name="username" value="<?php echo htmlspecialchars($user['username']); ?>" required>
-        <label>Email:</label>
-        <input type="email" name="email" value="<?php echo htmlspecialchars($user['email']); ?>" required>
-        <label>Gender:</label>
-        <select name="gender" required>
-            <option value="">Select Gender</option>
-            <option value="male" <?php echo ($user['gender'] == 'male') ? 'selected' : ''; ?>>Male</option>
-            <option value="female" <?php echo ($user['gender'] == 'female') ? 'selected' : ''; ?>>Female</option>
-            <option value="other" <?php echo ($user['gender'] == 'other') ? 'selected' : ''; ?>>Other</option>
-        </select>
-        <button type="submit" name="update_profile">Update Profile</button>
-        <?php if ($updateMsg) echo '<div class="msg">' . htmlspecialchars($updateMsg) . '</div>'; ?>
-    </form>
-</div>
+
+<main class="page-main">
+    <div class="profile-wrapper">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-header-content">
+                <div class="profile-avatar-section">
+                    <div class="avatar-wrapper">
+                        <img src="<?php echo htmlspecialchars($profilePicUrl); ?>" alt="Profile Picture" class="profile-avatar" id="avatarPreview">
+                        <button type="button" class="avatar-edit-btn" onclick="document.getElementById('profile_pic_input').click()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 5v14M5 12h14"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <form method="POST" enctype="multipart/form-data" id="profilePicForm" style="display: none;">
+                        <input type="file" name="profile_pic" id="profile_pic_input" accept="image/*" onchange="handleImageUpload(this)">
+                    </form>
+                </div>
+                <div class="profile-header-info">
+                    <h1 class="profile-name"><?php echo htmlspecialchars($user['username']); ?></h1>
+                    <p class="profile-email"><?php echo htmlspecialchars($user['email']); ?></p>
+                    <span class="profile-badge <?php echo $user['user_type']; ?>">
+                        <?php echo ucfirst($user['user_type']); ?>
+                    </span>
+                </div>
+            </div>
+            <button type="button" class="btn-edit-profile" onclick="toggleEditMode()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                <span id="editBtnText">Edit Profile</span>
+            </button>
+        </div>
+
+        <!-- Profile Content -->
+        <div class="profile-content">
+            <!-- View Mode -->
+            <div id="viewMode" class="profile-view">
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            Full Name
+                        </div>
+                        <div class="info-value"><?php echo htmlspecialchars($user['username']); ?></div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                            Email Address
+                        </div>
+                        <div class="info-value"><?php echo htmlspecialchars($user['email']); ?></div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            Date of Birth
+                        </div>
+                        <div class="info-value"><?php echo $user['dob'] ? date('F j, Y', strtotime($user['dob'])) : 'Not provided'; ?></div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 6v6l4 2"></path>
+                            </svg>
+                            Gender
+                        </div>
+                        <div class="info-value"><?php echo $user['gender'] ? ucfirst($user['gender']) : 'Not specified'; ?></div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="8.5" cy="7" r="4"></circle>
+                                <polyline points="17 11 19 13 23 9"></polyline>
+                            </svg>
+                            Account Type
+                        </div>
+                        <div class="info-value"><?php echo ucfirst($user['user_type']); ?></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Mode -->
+            <div id="editMode" class="profile-edit" style="display: none;">
+                <form method="POST" id="profileForm" action="">
+                    <input type="hidden" name="update_profile" value="1">
+                    <div class="form-section">
+                        <h3 class="form-section-title">Personal Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="username">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                                Full Name <span class="required">*</span>
+                            </label>
+                            <input type="text" id="username" name="username" value="<?php echo htmlspecialchars($user['username']); ?>" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                </svg>
+                                Email Address <span class="required">*</span>
+                            </label>
+                            <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($user['email']); ?>" required>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="form-section-title">Security</h3>
+                        
+                        <div class="form-group">
+                            <label for="password">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                                New Password
+                            </label>
+                            <input type="password" id="password" name="password" placeholder="Leave blank to keep current password">
+                            <small class="form-hint">Password must be at least 6 characters long</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirm_password">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                                Confirm New Password
+                            </label>
+                            <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm new password">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="toggleEditMode()">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn-save">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+function toggleEditMode() {
+    const viewMode = document.getElementById('viewMode');
+    const editMode = document.getElementById('editMode');
+    const editBtn = document.getElementById('editBtnText');
+    
+    if (editMode.style.display === 'none') {
+        viewMode.style.display = 'none';
+        editMode.style.display = 'block';
+        editBtn.textContent = 'Cancel';
+    } else {
+        viewMode.style.display = 'block';
+        editMode.style.display = 'none';
+        editBtn.textContent = 'Edit Profile';
+    }
+}
+
+function handleImageUpload(input) {
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const maxSize = 5 * 1024 * 1024; // 5MB
+        
+        if (file.size > maxSize) {
+            showError('File size must be less than 5MB', 'Upload Error');
+            input.value = '';
+            return;
+        }
+        
+        if (!file.type.match('image.*')) {
+            showError('Please select a valid image file', 'Upload Error');
+            input.value = '';
+            return;
+        }
+        
+        // Preview image
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('avatarPreview').src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        
+        // Show confirmation
+        showConfirm({
+            title: 'Upload Profile Picture',
+            message: 'Do you want to upload this profile picture?',
+            type: 'info',
+            confirmText: 'Upload',
+            cancelText: 'Cancel'
+        }).then(confirmed => {
+            if (confirmed) {
+                document.getElementById('profilePicForm').submit();
+            } else {
+                input.value = '';
+                location.reload();
+            }
+        });
+    }
+}
+
+// Form validation
+document.getElementById('profileForm').addEventListener('submit', function(e) {
+    console.log('Form submit triggered');
+    console.log('Form data:', new FormData(this));
+    
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    
+    // Only validate password if user is trying to change it
+    if (password || confirmPassword) {
+        if (password && password.length < 6) {
+            e.preventDefault();
+            showError('Password must be at least 6 characters long', 'Validation Error');
+            return false;
+        }
+        
+        if (password !== confirmPassword) {
+            e.preventDefault();
+            showError('Passwords do not match', 'Validation Error');
+            return false;
+        }
+    }
+    
+    // Show loading state
+    const saveBtn = this.querySelector('.btn-save');
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<span>Saving...</span>';
+    
+    console.log('Form validation passed, submitting...');
+    // Allow form to submit
+    return true;
+});
+
+// Show messages
+<?php if ($success_message): ?>
+showSuccess('<?php echo addslashes($success_message); ?>', 'Success');
+setTimeout(() => {
+    location.reload();
+}, 1500);
+<?php endif; ?>
+
+<?php if ($error_message): ?>
+showError('<?php echo addslashes($error_message); ?>', 'Error');
+<?php endif; ?>
+</script>
+<script src="js/notifications.js"></script>
 </body>
 </html>
