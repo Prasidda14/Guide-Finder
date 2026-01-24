@@ -225,7 +225,7 @@ function getBookings($conn) {
                 u.email as guide_email,
                 u.gender as guide_gender,
                 u.profile_pic as guide_profile_pic,
-                g.phone as guide_phone,
+                u.phone as guide_phone,
                 g.city as guide_city,
                 g.specialization as guide_specialization
                 FROM bookings b

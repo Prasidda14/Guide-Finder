@@ -31,6 +31,7 @@ $create_table = "CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(100) NOT NULL,
     dob DATE NOT NULL,
     gender ENUM('male', 'female', 'other') DEFAULT NULL,
+    phone VARCHAR(20) DEFAULT NULL,
     password VARCHAR(255) NOT NULL,
     user_type ENUM('traveller', 'guide') NOT NULL,
     profile_pic VARCHAR(255) DEFAULT NULL,
@@ -48,7 +49,6 @@ $create_guide_profiles = "CREATE TABLE IF NOT EXISTS guides (
     city VARCHAR(255) DEFAULT 'Various Locations',
     specialization VARCHAR(255) DEFAULT 'General Tour Guide',
     daily_charge DECIMAL(10, 2) DEFAULT 0.00,
-    phone VARCHAR(20) DEFAULT 'Not Available',
     experience_years INT DEFAULT 0,
     languages VARCHAR(500) DEFAULT 'English',
     bio TEXT DEFAULT 'No bio available',
@@ -71,6 +71,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $user_name = $_POST['username'];
     $dob = $_POST['dob'];
     $gender = isset($_POST['gender']) ? $_POST['gender'] : null;
+    $phone = isset($_POST['phone']) ? $_POST['phone'] : '';
     $user_password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
     $user_type = $_POST['user_type'];
@@ -79,13 +80,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $city = isset($_POST['city']) ? $_POST['city'] : '';
     $specialization = isset($_POST['specialization']) ? $_POST['specialization'] : '';
     $daily_charge = isset($_POST['daily_charge']) ? floatval($_POST['daily_charge']) : 0;
-    $phone = isset($_POST['phone']) ? $_POST['phone'] : '';
     $experience_years = isset($_POST['experience_years']) ? intval($_POST['experience_years']) : 0;
     $languages = isset($_POST['languages']) ? $_POST['languages'] : '';
     $bio = isset($_POST['bio']) ? $_POST['bio'] : '';
     
 
-    if (empty($email) || empty($user_name) || empty($dob) || empty($gender) || empty($user_password) || empty($confirm_password) || empty($user_type)) {
+    if (empty($email) || empty($user_name) || empty($dob) || empty($gender) || empty($phone) || empty($user_password) || empty($confirm_password) || empty($user_type)) {
         $error_message = "All fields are required!";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error_message = "Invalid email format!";
@@ -93,7 +93,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $error_message = "Passwords do not match!";
     } elseif (strlen($user_password) < 6) {
         $error_message = "Password must be at least 6 characters long!";
-    } elseif ($user_type === 'guide' && (empty($city) || empty($specialization) || empty($phone) || empty($languages) || empty($bio))) {
+    } elseif ($user_type === 'guide' && (empty($city) || empty($specialization) || empty($languages) || empty($bio))) {
         $error_message = "All guide information fields are required!";
     } elseif ($user_type === 'guide' && $daily_charge <= 0) {
         $error_message = "Daily charge must be greater than 0!";
@@ -119,8 +119,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             
             try {
                 
-                $stmt = $conn->prepare("INSERT INTO users (email, username, dob, gender, password, user_type) VALUES (?, ?, ?, ?, ?, ?)");
-                $stmt->bind_param("ssssss", $email, $user_name, $dob, $gender, $plain_password, $user_type);
+                $stmt = $conn->prepare("INSERT INTO users (email, username, dob, gender, phone, password, user_type) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                $stmt->bind_param("sssssss", $email, $user_name, $dob, $gender, $phone, $plain_password, $user_type);
                 
                 if (!$stmt->execute()) {
                     throw new Exception("Error inserting user: " . $stmt->error);
@@ -130,8 +130,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 
                 
                 if ($user_type === 'guide') {
-                    $stmt_guide = $conn->prepare("INSERT INTO guides (user_id, city, specialization, daily_charge, phone, experience_years, languages, bio) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-                    $stmt_guide->bind_param("issdsiss", $user_id, $city, $specialization, $daily_charge, $phone, $experience_years, $languages, $bio);
+                    $stmt_guide = $conn->prepare("INSERT INTO guides (user_id, city, specialization, daily_charge, experience_years, languages, bio) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                    $stmt_guide->bind_param("issdiss", $user_id, $city, $specialization, $daily_charge, $experience_years, $languages, $bio);
                     
                     if (!$stmt_guide->execute()) {
                         throw new Exception("Error inserting guide profile: " . $stmt_guide->error);
@@ -212,6 +212,16 @@ $conn->close();
             </div>
             
             <div class="form-group">
+                <label for="phone">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                    Phone Number
+                </label>
+                <input type="tel" id="phone" name="phone" required placeholder="e.g., +977 9800000000">
+            </div>
+            
+            <div class="form-group">
                 <label for="password">Password</label>
                 <input type="password" id="password" name="password" required placeholder="Enter password (min 6 characters)">
             </div>
@@ -286,16 +296,6 @@ $conn->close();
                         </label>
                         <input type="number" id="experience_years" name="experience_years" min="0" max="50" placeholder="e.g., 5">
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="phone">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                        </svg>
-                        Phone Number
-                    </label>
-                    <input type="tel" id="phone" name="phone" placeholder="e.g., +977 9800000000">
                 </div>
 
                 <div class="form-group">

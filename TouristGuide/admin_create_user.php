@@ -57,14 +57,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $guide_city = $_POST['guide_city'] ?? 'Various Locations';
                     $guide_specialization = $_POST['guide_specialization'] ?? 'General Tour Guide';
                     $guide_daily_charge = floatval($_POST['guide_daily_charge'] ?? 50.00);
-                    $guide_phone = $_POST['guide_phone'] ?? 'Not Available';
                     $guide_experience = intval($_POST['guide_experience'] ?? 0);
                     $guide_languages = $_POST['guide_languages'] ?? 'English';
                     $guide_bio = $_POST['guide_bio'] ?? 'No bio available';
                     
-                    $guide_insert = "INSERT INTO guides (user_id, city, specialization, daily_charge, phone, experience_years, languages, bio) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                    $guide_insert = "INSERT INTO guides (user_id, city, specialization, daily_charge, experience_years, languages, bio) VALUES (?, ?, ?, ?, ?, ?, ?)";
                     $guide_stmt = $conn->prepare($guide_insert);
-                    $guide_stmt->bind_param("issdssss", $new_user_id, $guide_city, $guide_specialization, $guide_daily_charge, $guide_phone, $guide_experience, $guide_languages, $guide_bio);
+                    $guide_stmt->bind_param("issdiss", $new_user_id, $guide_city, $guide_specialization, $guide_daily_charge, $guide_experience, $guide_languages, $guide_bio);
                     $guide_stmt->execute();
                 }
                 
@@ -153,7 +152,7 @@ $conn->close();
                     </select>
                 </div>
 
-                <!-- Guide-specific fields -->
+              
                 <div id="guideFields" class="guide-fields">
                     <h3>🗺️ Guide Profile Information</h3>
                     
@@ -161,11 +160,6 @@ $conn->close();
                         <div class="form-group">
                             <label>City</label>
                             <input type="text" name="guide_city" value="Various Locations">
-                        </div>
-
-                        <div class="form-group">
-                            <label>Phone</label>
-                            <input type="text" name="guide_phone" value="Not Available">
                         </div>
                     </div>
 

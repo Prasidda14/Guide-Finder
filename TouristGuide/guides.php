@@ -25,7 +25,7 @@ if ($hasProfilesTable) {
             COALESCE(g.city, 'Various Locations') as city,
             COALESCE(g.specialization, 'General Tour Guide') as specialization,
             COALESCE(g.daily_charge, 50) as daily_charge,
-            COALESCE(g.phone, 'Contact via email') as phone,
+            COALESCE(u.phone, 'Contact via email') as phone,
             COALESCE(g.experience_years, 1) as experience_years,
             COALESCE(g.languages, 'English') as languages,
             COALESCE(g.bio, 'Experienced tour guide ready to show you the best places.') as bio,

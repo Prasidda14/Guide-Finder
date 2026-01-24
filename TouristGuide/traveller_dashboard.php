@@ -263,42 +263,48 @@ function submitCancellation(event) {
     const reason = document.getElementById('cancellation_reason').value.trim();
     
     if (!reason) {
-        alert('Please provide a reason for cancellation');
+        showError('Please provide a reason for cancellation', 'Cancellation Error');
         return;
     }
     
-    if (!confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) {
-        return;
-    }
-    
-    const formData = new FormData();
-    formData.append('action', 'cancel_booking');
-    formData.append('booking_id', bookingId);
-    formData.append('cancellation_reason', reason);
-    
-    fetch('booking_handler.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            closeCancelModal();
-            
-            let message = 'Booking cancelled successfully!';
-            if (data.was_accepted) {
-                message += ' The guide has been notified about this cancellation.';
+    showConfirm({
+        title: 'Cancel Booking',
+        message: 'Are you sure you want to cancel this booking? This action cannot be undone.',
+        confirmText: 'Yes, Cancel',
+        cancelText: 'No, Keep It',
+        type: 'warning'
+    }).then(confirmed => {
+        if (!confirmed) return;
+        
+        const formData = new FormData();
+        formData.append('action', 'cancel_booking');
+        formData.append('booking_id', bookingId);
+        formData.append('cancellation_reason', reason);
+        
+        fetch('booking_handler.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                closeCancelModal();
+                
+                let message = 'Your booking has been cancelled successfully!';
+                if (data.was_accepted) {
+                    message += ' The guide has been notified about this cancellation.';
+                }
+                
+                showSuccess(message, 'Booking Cancelled');
+                loadBookings(); 
+            } else {
+                showError(data.message || 'Failed to cancel booking', 'Cancellation Failed');
             }
-            
-            alert(message);
-            loadBookings(); 
-        } else {
-            alert('Error: ' + (data.message || 'Failed to cancel booking'));
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('An error occurred while cancelling the booking');
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('An error occurred while cancelling the booking', 'Connection Error');
+        });
     });
 }
 

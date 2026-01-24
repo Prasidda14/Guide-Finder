@@ -62,7 +62,7 @@ $query = "
         g.city as guide_city,
         g.specialization as guide_specialization,
         g.daily_charge as guide_daily_charge,
-        g.phone as guide_phone,
+        u.phone as user_phone,
         g.experience_years as guide_experience,
         g.languages as guide_languages,
         g.rating as guide_rating,

@@ -33,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     error_log("Update profile triggered");
     $new_username = $conn->real_escape_string(trim($_POST['username']));
     $new_email = $conn->real_escape_string(trim($_POST['email']));
+    $new_phone = $conn->real_escape_string(trim($_POST['phone']));
     $new_password = isset($_POST['password']) && !empty($_POST['password']) ? $_POST['password'] : null;
     
 
@@ -51,11 +52,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
 
             if ($new_password) {
                 $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
-                $stmt = $conn->prepare("UPDATE users SET username = ?, email = ?, password = ? WHERE id = ?");
-                $stmt->bind_param("sssi", $new_username, $new_email, $hashed_password, $user_id);
+                $stmt = $conn->prepare("UPDATE users SET username = ?, email = ?, phone = ?, password = ? WHERE id = ?");
+                $stmt->bind_param("ssssi", $new_username, $new_email, $new_phone, $hashed_password, $user_id);
             } else {
-                $stmt = $conn->prepare("UPDATE users SET username = ?, email = ? WHERE id = ?");
-                $stmt->bind_param("ssi", $new_username, $new_email, $user_id);
+                $stmt = $conn->prepare("UPDATE users SET username = ?, email = ?, phone = ? WHERE id = ?");
+                $stmt->bind_param("sssi", $new_username, $new_email, $new_phone, $user_id);
             }
             
             if ($stmt->execute()) {
@@ -105,7 +106,7 @@ if (isset($_FILES['profile_pic']) && $_FILES['profile_pic']['error'] === UPLOAD_
 }
 
 
-$result = $conn->query("SELECT username, email, dob, gender, profile_pic, user_type FROM users WHERE id=$user_id");
+$result = $conn->query("SELECT username, email, phone, dob, gender, profile_pic, user_type FROM users WHERE id=$user_id");
 $user = $result->fetch_assoc();
 
 $pic = $user['profile_pic'];
@@ -225,6 +226,16 @@ if (!empty($pic)) {
                     <div class="info-card">
                         <div class="info-label">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            Phone Number
+                        </div>
+                        <div class="info-value"><?php echo $user['phone'] ? htmlspecialchars($user['phone']) : 'Not provided'; ?></div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                                 <circle cx="8.5" cy="7" r="4"></circle>
                                 <polyline points="17 11 19 13 23 9"></polyline>
@@ -263,6 +274,16 @@ if (!empty($pic)) {
                                 Email Address <span class="required">*</span>
                             </label>
                             <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($user['email']); ?>" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                </svg>
+                                Phone Number
+                            </label>
+                            <input type="tel" id="phone" name="phone" value="<?php echo htmlspecialchars($user['phone'] ?? ''); ?>" placeholder="e.g., +977 9800000000">
                         </div>
                     </div>
 

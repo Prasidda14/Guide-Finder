@@ -33,7 +33,7 @@ $query = "
         g.city as guide_city,
         g.specialization as guide_specialization,
         g.daily_charge as guide_daily_charge,
-        g.phone as guide_phone,
+        u.phone as user_phone,
         g.experience_years as guide_experience,
         g.languages as guide_languages,
         g.bio as guide_bio,
@@ -136,7 +136,7 @@ $conn->close();
             </div>
 
             <div class="sections-grid">
-                <!-- Basic User Information -->
+                
                 <div class="section-card">
                     <h3>📋 Basic Information</h3>
                     <div class="detail-row">
@@ -178,7 +178,7 @@ $conn->close();
                 </div>
 
                 <?php if ($user['user_type'] === 'guide' && $user['guide_profile_id']): ?>
-                    <!-- Guide Profile Information -->
+                    
                     <div class="section-card">
                         <h3>🗺️ Guide Profile</h3>
                         <div class="detail-row">
@@ -199,7 +199,7 @@ $conn->close();
                         </div>
                         <div class="detail-row">
                             <span class="detail-label">Phone:</span>
-                            <span class="detail-value"><?php echo htmlspecialchars($user['guide_phone']); ?></span>
+                            <span class="detail-value"><?php echo htmlspecialchars($user['user_phone'] ?? $user['phone'] ?? 'Not provided'); ?></span>
                         </div>
                         <div class="detail-row">
                             <span class="detail-label">Experience:</span>
@@ -236,7 +236,7 @@ $conn->close();
                 <?php endif; ?>
             </div>
 
-            <!-- User's Bookings -->
+            
             <div class="bookings-section">
                 <h3>📋 Booking History (<?php echo $bookings_result->num_rows; ?> total)</h3>
                 <?php if ($bookings_result->num_rows > 0): ?>

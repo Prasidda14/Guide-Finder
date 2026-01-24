@@ -1,13 +1,13 @@
 <?php
 session_start();
 
-// Admin authentication check
+
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true || $_SESSION['email'] !== 'prasidda@gmail.com') {
     header("Location: Login.php");
     exit;
 }
 
-// Database connection
+
 $servername = "localhost";
 $username = "root";
 $password = "";
@@ -21,7 +21,7 @@ if ($conn->connect_error) {
 $success_message = "";
 $error_message = "";
 
-// Handle booking status update
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     if ($_POST['action'] === 'update_status') {
         $booking_id = intval($_POST['booking_id']);
@@ -55,14 +55,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     }
 }
 
-// Get filter
+
 $filter = $_GET['filter'] ?? 'all';
 $where_clause = "";
 if ($filter !== 'all') {
     $where_clause = "WHERE b.status = '" . $conn->real_escape_string($filter) . "'";
 }
 
-// Get all bookings with related data
+
 $query = "
     SELECT 
         b.*,
@@ -72,10 +72,10 @@ $query = "
         g_user.username as guide_name,
         g_user.email as guide_email,
         g_user.gender as guide_gender,
+        g_user.phone as guide_phone,
         g_profile.city as guide_city,
         g_profile.specialization as guide_specialization,
-        g_profile.daily_charge as guide_daily_charge,
-        g_profile.phone as guide_phone
+        g_profile.daily_charge as guide_daily_charge
     FROM bookings b
     JOIN users t ON b.traveller_id = t.id
     JOIN users g_user ON b.guide_id = g_user.id
