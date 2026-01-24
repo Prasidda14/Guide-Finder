@@ -18,16 +18,13 @@ CREATE TABLE IF NOT EXISTS guides (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- Add profile_pic column to users table if it doesn't exist
+
 ALTER TABLE users 
 ADD COLUMN IF NOT EXISTS profile_pic VARCHAR(255) DEFAULT NULL;
 
--- Add gender column to users table if it doesn't exist
 ALTER TABLE users 
 ADD COLUMN IF NOT EXISTS gender ENUM('male', 'female', 'other') DEFAULT NULL;
 
--- Insert sample guide profiles (optional - for testing)
--- Make sure you have guide users in your users table first
 INSERT INTO guides (user_id, city, specialization, daily_charge, phone, experience_years, languages, bio, rating) 
 VALUES 
 (
@@ -64,5 +61,3 @@ VALUES
     4.7
 );
 
--- Note: The above INSERT statements will only work if you have guide users.
--- You may need to adjust the user_id values or create guide users first.

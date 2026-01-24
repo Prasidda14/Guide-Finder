@@ -1,20 +1,20 @@
 <?php
 session_start();
 
-// Admin authentication check
+
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true || $_SESSION['email'] !== 'prasidda@gmail.com') {
     header("Location: Login.php");
     exit;
 }
 
-// Get user ID
+
 $user_id = intval($_GET['id'] ?? 0);
 if ($user_id <= 0) {
     header("Location: admin_users.php");
     exit;
 }
 
-// Database connection
+
 $servername = "localhost";
 $username = "root";
 $password = "";
@@ -25,7 +25,7 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Get user details
+
 $query = "
     SELECT 
         u.*,
@@ -58,7 +58,7 @@ if ($result->num_rows === 0) {
 
 $user = $result->fetch_assoc();
 
-// Get user's bookings
+
 $bookings_query = "";
 if ($user['user_type'] === 'guide') {
     $bookings_query = "
@@ -111,7 +111,7 @@ $conn->close();
         <div class="content">
             <div class="user-header">
                 <?php if (!empty($user['profile_pic'])): 
-                    // Handle both full paths and filenames
+                    
                     $profile_pic_path = $user['profile_pic'];
                     if (!str_contains($profile_pic_path, 'uploads/') && !str_contains($profile_pic_path, 'img/')) {
                         $profile_pic_path = 'uploads/profile_pics/' . $profile_pic_path;

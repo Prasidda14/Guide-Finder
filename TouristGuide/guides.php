@@ -1,10 +1,10 @@
 <?php
 session_start();
 
-// Currency conversion rate (1 USD = 133 NPR approximately)
+
 define('USD_TO_NPR', 143);
 
-// Database connection
+
 $servername = "localhost";
 $username_db = "root";
 $password_db = "";
@@ -15,11 +15,11 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Check if guides table exists
+
 $tableCheck = $conn->query("SHOW TABLES LIKE 'guides'");
 $hasProfilesTable = ($tableCheck && $tableCheck->num_rows > 0);
 
-// Fetch all guides with their profile information
+
 if ($hasProfilesTable) {
     $sql = "SELECT u.id, u.username, u.email, u.gender,
             COALESCE(g.city, 'Various Locations') as city,
@@ -37,7 +37,7 @@ if ($hasProfilesTable) {
             ORDER BY g.rating DESC, u.username ASC";
 } 
 else {
-    // Fallback query if guides table doesn't exist
+    
     $sql = "SELECT u.id, u.username, u.email, u.gender,
             'Various Locations' as city,
             'General Tour Guide' as specialization,
@@ -91,7 +91,7 @@ if ($result && $result->num_rows > 0) {
 
 <div class="guides-wrapper">
     <div class="guides-container">
-        <!-- Page Header -->
+        
         <div class="page-header">
             <h1>Find Your Perfect Guide</h1>
             <p>Discover experienced local guides ready to make your trip unforgettable</p>
@@ -114,7 +114,7 @@ if ($result && $result->num_rows > 0) {
             </div>
         </div>
 
-        <!-- Guides Count -->
+        
         <div class="guides-count">
             <span id="guidesCount"><?php echo count($guides); ?></span> guides available
         </div>

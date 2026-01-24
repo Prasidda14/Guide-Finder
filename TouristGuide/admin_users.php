@@ -1,13 +1,13 @@
 <?php
 session_start();
 
-// Admin authentication check
+
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true || $_SESSION['email'] !== 'prasidda@gmail.com') {
     header("Location: Login.php");
     exit;
 }
 
-// Database connection
+    
 $servername = "localhost";
 $username = "root";
 $password = "";
@@ -21,12 +21,12 @@ if ($conn->connect_error) {
 $success_message = "";
 $error_message = "";
 
-// Handle user deletion
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     if ($_POST['action'] === 'delete_user') {
         $user_id = intval($_POST['user_id']);
         
-        // Delete user (cascade will handle guides and bookings)
+
         $delete_query = "DELETE FROM users WHERE id = ?";
         $stmt = $conn->prepare($delete_query);
         $stmt->bind_param("i", $user_id);
@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     }
 }
 
-// Get filter
+
 $filter = $_GET['filter'] ?? 'all';
 $search = $_GET['search'] ?? '';
 
@@ -55,7 +55,7 @@ if (!empty($search)) {
 
 $where_sql = !empty($where_clauses) ? "WHERE " . implode(" AND ", $where_clauses) : "";
 
-// Get all users
+
 $query = "
     SELECT 
         u.*,
@@ -149,7 +149,7 @@ $conn->close();
                                     <div class="user-info">
                                         <?php if (!empty($user['profile_pic'])): ?>
                                             <?php 
-                                                // Handle both full paths and filenames
+                                                
                                                 $pic_path = $user['profile_pic'];
                                                 if (strpos($pic_path, 'uploads/') === false && strpos($pic_path, 'img/') === false) {
                                                     $pic_path = 'uploads/profile_pics/' . $pic_path;
@@ -217,7 +217,7 @@ function deleteUser(userId, username, event) {
     });
 }
 
-// Show success or error messages from server
+
 <?php if ($success_message): ?>
 showSuccess('<?php echo addslashes($success_message); ?>', 'Success');
 <?php endif; ?>

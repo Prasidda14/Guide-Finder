@@ -48,10 +48,10 @@ $username = $_SESSION['username'] ?? '';
 let allBookings = [];
 let currentFilter = 'pending';
 
-// Load bookings on page load
+
 document.addEventListener('DOMContentLoaded', function() {
     loadBookings();
-    // Auto-refresh every 30 seconds
+
     setInterval(loadBookings, 30000);
 });
 
@@ -252,7 +252,7 @@ function updateBookingStatus(bookingId, status) {
                 } else {
                     showSuccess(data.message, 'Status Updated');
                 }
-                loadBookings(); // Reload bookings
+                loadBookings(); 
             } else {
                 showError(data.message, 'Update Failed');
             }

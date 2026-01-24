@@ -1,4 +1,4 @@
-/* Traveller Dashboard Styles */
+
 .dashboard-container {
     max-width: 1200px;
     margin: 0 auto;
@@ -291,7 +291,7 @@
     background: #dc2626;
 }
 
-/* Modal styles */
+
 .modal {
     display: none;
     position: fixed;
@@ -406,7 +406,7 @@
     background: #cbd5e0;
 }
 
-/* Responsive styles */
+
 @media (max-width: 768px) {
     .dashboard-container {
         margin-top: 100px;

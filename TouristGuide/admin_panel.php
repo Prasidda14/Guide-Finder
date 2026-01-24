@@ -1,13 +1,13 @@
 <?php
 session_start();
 
-// Admin authentication check
+
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true || $_SESSION['email'] !== 'prasidda@gmail.com') {
     header("Location: Login.php");
     exit;
 }
 
-// Database connection
+
 $servername = "localhost";
 $username = "root";
 $password = "";
@@ -18,7 +18,7 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Get statistics
+
 $total_users_query = "SELECT COUNT(*) as count FROM users";
 $total_users = $conn->query($total_users_query)->fetch_assoc()['count'];
 

@@ -1,28 +1,28 @@
 <?php
 session_start();
 
-// Database configuration - adjust if needed
+
 $servername = "localhost";
 $dbUsername = "root";
 $dbPassword = "";
 $dbname = "tourist_guide";
 
-// Create connection without selecting DB first
+
 $conn = new mysqli($servername, $dbUsername, $dbPassword);
 
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Create database if missing
+
 if (!$conn->query("CREATE DATABASE IF NOT EXISTS $dbname")) {
     die("Error creating database: " . $conn->error);
 }
 
-// Select database
+
 $conn->select_db($dbname);
 
-// Ensure users table exists (same structure as register)
+
 $create_table = "CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -70,17 +70,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $error_message = "Invalid email or password.";
         } else {
             $user = $result->fetch_assoc();
-            // Compare plain text password
+            
             if ($password !== $user['password']) {
                 $error_message = "Invalid email or password.";
             } else {
-                // Successful login
+            
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['username'] = $user['username'];
                 $_SESSION['email'] = $user['email'];
                 $_SESSION['user_type'] = $user['user_type'];
 
-                // Redirect based on user_type
+                
                 if ($user['user_type'] === 'traveller') {
                     header("Location: traveller_dashboard.php");
                 } elseif ($user['user_type'] === 'guide') {

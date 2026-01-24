@@ -157,7 +157,7 @@ textarea:focus {
     text-decoration: underline;
 }
 
-/* Guide-specific fields styles */
+
 .guide-fields {
     margin-top: 30px;
     padding-top: 30px;
@@ -224,7 +224,7 @@ textarea {
     font-style: italic;
 }
 
-/* Responsive */
+
 @media (max-width: 768px) {
     body {
         padding: 90px 15px 30px;

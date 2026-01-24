@@ -1,4 +1,4 @@
-/* Modern Profile Page Styles */
+
 
 body {
     margin: 0 !important;
@@ -17,7 +17,7 @@ body {
     margin: 0 auto !important;
 }
 
-/* Profile Header */
+
 .profile-header {
     background: white !important;
     border-radius: 16px !important;
@@ -142,7 +142,7 @@ body {
     box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
 }
 
-/* Profile Content */
+
 .profile-content {
     background: white;
     border-radius: 16px;
@@ -150,7 +150,7 @@ body {
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 }
 
-/* View Mode */
+
 .info-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -193,7 +193,7 @@ body {
     font-weight: 600;
 }
 
-/* Edit Mode */
+
 .profile-edit {
     animation: fadeIn 0.3s ease;
 }
@@ -320,7 +320,7 @@ body {
     transform: none;
 }
 
-/* Responsive Design */
+
 @media (max-width: 768px) {
     .page-main {
         padding: 120px 15px 30px;

@@ -1,6 +1,5 @@
-// Custom Notification System
 
-// Create toast container if it doesn't exist
+
 function ensureToastContainer() {
     let container = document.getElementById('toast-container');
     if (!container) {
@@ -12,7 +11,7 @@ function ensureToastContainer() {
     return container;
 }
 
-// Show toast notification
+
 function showToast(message, type = 'info', duration = 5000, title = null) {
     const container = ensureToastContainer();
     
@@ -48,7 +47,7 @@ function showToast(message, type = 'info', duration = 5000, title = null) {
     
     container.appendChild(toast);
     
-    // Auto remove after duration
+
     setTimeout(() => {
         removeToast(toast);
     }, duration);
@@ -56,13 +55,13 @@ function showToast(message, type = 'info', duration = 5000, title = null) {
     return toast;
 }
 
-// Close toast
+
 function closeToast(button) {
     const toast = button.closest('.toast');
     removeToast(toast);
 }
 
-// Remove toast with animation
+
 function removeToast(toast) {
     toast.classList.add('removing');
     setTimeout(() => {
@@ -72,27 +71,27 @@ function removeToast(toast) {
     }, 300);
 }
 
-// Success notification
+
 function showSuccess(message, title = null, duration = 5000) {
     return showToast(message, 'success', duration, title);
 }
 
-// Error notification
+
 function showError(message, title = null, duration = 6000) {
     return showToast(message, 'error', duration, title);
 }
 
-// Warning notification
+
 function showWarning(message, title = null, duration = 5000) {
     return showToast(message, 'warning', duration, title);
 }
 
-// Info notification
+
 function showInfo(message, title = null, duration = 5000) {
     return showToast(message, 'info', duration, title);
 }
 
-// Custom confirm dialog
+
 function showConfirm(options) {
     return new Promise((resolve) => {
         const {
@@ -100,8 +99,8 @@ function showConfirm(options) {
             message = 'Are you sure?',
             confirmText = 'Confirm',
             cancelText = 'Cancel',
-            type = 'warning', // warning, danger, info
-            confirmClass = 'primary' // primary, danger
+            type = 'warning',
+            confirmClass = 'primary' 
         } = options;
         
         const icons = {
@@ -126,7 +125,7 @@ function showConfirm(options) {
         
         document.body.appendChild(overlay);
         
-        // Handle button clicks
+        
         overlay.addEventListener('click', (e) => {
             if (e.target.classList.contains('confirm-dialog-overlay')) {
                 closeDialog(overlay, false, resolve);
@@ -136,7 +135,7 @@ function showConfirm(options) {
             }
         });
         
-        // Focus confirm button
+        
         setTimeout(() => {
             const confirmBtn = overlay.querySelector('[data-action="confirm"]');
             if (confirmBtn) confirmBtn.focus();
@@ -144,7 +143,7 @@ function showConfirm(options) {
     });
 }
 
-// Close confirm dialog
+
 function closeDialog(overlay, result, resolve) {
     overlay.style.animation = 'fadeOut 0.2s ease-out';
     setTimeout(() => {
@@ -155,7 +154,7 @@ function closeDialog(overlay, result, resolve) {
     }, 200);
 }
 
-// Add fade out animation
+
 const style = document.createElement('style');
 style.textContent = `
     @keyframes fadeOut {

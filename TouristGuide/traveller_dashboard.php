@@ -69,10 +69,10 @@ $username = $_SESSION['username'] ?? '';
 let allBookings = [];
 let currentFilter = 'pending';
 
-// Load bookings on page load
+
 document.addEventListener('DOMContentLoaded', function() {
     loadBookings();
-    // Auto-refresh every 30 seconds
+
     setInterval(loadBookings, 30000);
 });
 
@@ -146,7 +146,7 @@ function createBookingCard(booking) {
     const statusClass = `status-${booking.status}`;
     const cardClass = booking.status;
     
-    // Handle both full paths and filenames
+
     let profilePic = 'img/default_profile.png';
     if (booking.guide_profile_pic) {
         if (booking.guide_profile_pic.includes('uploads/') || booking.guide_profile_pic.includes('img/')) {
@@ -189,7 +189,7 @@ function createBookingCard(booking) {
         </div>
     ` : '';
     
-    // Add cancel button for pending and accepted bookings
+
     const cancelButton = (booking.status === 'pending' || booking.status === 'accepted') ? `
         <button class="btn-cancel" onclick="openCancelModal(${booking.id}, '${booking.guide_name}')">
             ✗ Cancel Booking
@@ -291,7 +291,7 @@ function submitCancellation(event) {
             }
             
             alert(message);
-            loadBookings(); // Reload bookings
+            loadBookings(); 
         } else {
             alert('Error: ' + (data.message || 'Failed to cancel booking'));
         }
@@ -302,7 +302,7 @@ function submitCancellation(event) {
     });
 }
 
-// Close modal when clicking outside of it
+
 window.onclick = function(event) {
     const modal = document.getElementById('cancelModal');
     if (event.target === modal) {

@@ -236,7 +236,7 @@ $conn->close();
 
                             <div class="actions">
                                 <?php if ($booking['status'] === 'completed' || $booking['status'] === 'cancelled'): ?>
-                                    <!-- Only show delete button for completed and cancelled bookings -->
+                                    
                                     <form method="POST" style="display: inline;" onsubmit="deleteBooking(<?php echo $booking['id']; ?>, event)">
                                         <input type="hidden" name="action" value="delete_booking">
                                         <input type="hidden" name="booking_id" value="<?php echo $booking['id']; ?>">
@@ -245,7 +245,7 @@ $conn->close();
                                         </button>
                                     </form>
                                 <?php else: ?>
-                                    <!-- Show approve/reject/complete buttons for non-completed bookings -->
+                                    
                                     <?php if ($booking['status'] !== 'accepted'): ?>
                                         <form method="POST" style="display: inline;" onsubmit="updateBookingStatus(<?php echo $booking['id']; ?>, 'accepted', event)">
                                             <input type="hidden" name="action" value="update_status">
@@ -357,7 +357,7 @@ function deleteBooking(bookingId, event) {
     });
 }
 
-// Show success or error messages from server
+
 <?php if ($success_message): ?>
 showSuccess('<?php echo addslashes($success_message); ?>', 'Success');
 <?php endif; ?>

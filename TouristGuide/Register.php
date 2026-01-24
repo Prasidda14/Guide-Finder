@@ -1,30 +1,30 @@
 <?php
 session_start();
 
-// Database configuration - adjust these according to your setup
+
 $servername = "localhost";
 $username = "root";
 $password = "";
 $dbname = "tourist_guide";
 
-// Create connection without database first
+
 $conn = new mysqli($servername, $username, $password);
 
-// Check connection
+
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Create database if it doesn't exist
+
 $sql = "CREATE DATABASE IF NOT EXISTS $dbname";
 if (!$conn->query($sql)) {
     die("Error creating database: " . $conn->error);
 }
 
-// Select the database
+
 $conn->select_db($dbname);
 
-// Create users table if it doesn't exist
+
 $create_table = "CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -41,7 +41,7 @@ if (!$conn->query($create_table)) {
     die("Error creating table: " . $conn->error);
 }
 
-// Create guides table if it doesn't exist
+
 $create_guide_profiles = "CREATE TABLE IF NOT EXISTS guides (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNIQUE NOT NULL,
@@ -75,7 +75,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $confirm_password = $_POST['confirm_password'];
     $user_type = $_POST['user_type'];
     
-    // Guide-specific fields
+
     $city = isset($_POST['city']) ? $_POST['city'] : '';
     $specialization = isset($_POST['specialization']) ? $_POST['specialization'] : '';
     $daily_charge = isset($_POST['daily_charge']) ? floatval($_POST['daily_charge']) : 0;
@@ -84,7 +84,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $languages = isset($_POST['languages']) ? $_POST['languages'] : '';
     $bio = isset($_POST['bio']) ? $_POST['bio'] : '';
     
-    // Validation
+
     if (empty($email) || empty($user_name) || empty($dob) || empty($gender) || empty($user_password) || empty($confirm_password) || empty($user_type)) {
         $error_message = "All fields are required!";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -98,7 +98,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } elseif ($user_type === 'guide' && $daily_charge <= 0) {
         $error_message = "Daily charge must be greater than 0!";
     } else {
-        // Check if email already exists
+        
         $check_email = $conn->prepare("SELECT id FROM users WHERE email = ?");
         $check_email->bind_param("s", $email);
         $check_email->execute();
@@ -107,18 +107,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if ($result->num_rows > 0) {
             $error_message = "Email already registered!";
         } else {
-            // Save password in plain text
+            
             $plain_password = $user_password;
-            // If password is a number, cast to int, else keep as string
+            
             if (is_numeric($plain_password)) {
                 $plain_password = (string)intval($plain_password);
             }
             
-            // Start transaction
+            
             $conn->begin_transaction();
             
             try {
-                // Insert user into database
+                
                 $stmt = $conn->prepare("INSERT INTO users (email, username, dob, gender, password, user_type) VALUES (?, ?, ?, ?, ?, ?)");
                 $stmt->bind_param("ssssss", $email, $user_name, $dob, $gender, $plain_password, $user_type);
                 
@@ -128,7 +128,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 
                 $user_id = $conn->insert_id;
                 
-                // If user is a guide, insert guide profile
+                
                 if ($user_type === 'guide') {
                     $stmt_guide = $conn->prepare("INSERT INTO guides (user_id, city, specialization, daily_charge, phone, experience_years, languages, bio) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
                     $stmt_guide->bind_param("issdsiss", $user_id, $city, $specialization, $daily_charge, $phone, $experience_years, $languages, $bio);
@@ -139,16 +139,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     $stmt_guide->close();
                 }
                 
-                // Commit transaction
+                
                 $conn->commit();
                 
                 $success_message = "Registration successful! You can now login.";
-                // Redirect to login page after 1 second
+                
                 header("refresh:1;url=Login.php");
                 
                 $stmt->close();
             } catch (Exception $e) {
-                // Rollback transaction on error
+                
                 $conn->rollback();
                 $error_message = "Error: " . $e->getMessage();
             }
@@ -235,7 +235,7 @@ $conn->close();
                 </div>
             </div>
 
-            <!-- Guide-specific fields (hidden by default) -->
+            
             <div id="guideFields" class="guide-fields" style="display: none;">
                 <div class="section-header">
                     <h3>📋 Guide Profile Information</h3>
@@ -335,7 +335,7 @@ $conn->close();
     </main>
 
     <script>
-        // Show/hide guide fields based on user type selection
+       
         const travellerRadio = document.getElementById('traveller');
         const guideRadio = document.getElementById('guide');
         const guideFields = document.getElementById('guideFields');
@@ -343,7 +343,7 @@ $conn->close();
         function toggleGuideFields() {
             if (guideRadio.checked) {
                 guideFields.style.display = 'block';
-                // Make guide fields required
+       
                 document.getElementById('city').required = true;
                 document.getElementById('specialization').required = true;
                 document.getElementById('daily_charge').required = true;
@@ -351,13 +351,13 @@ $conn->close();
                 document.getElementById('languages').required = true;
                 document.getElementById('bio').required = true;
                 
-                // Smooth scroll to guide fields
+       
                 setTimeout(() => {
                     guideFields.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }, 100);
             } else {
                 guideFields.style.display = 'none';
-                // Make guide fields not required
+               
                 document.getElementById('city').required = false;
                 document.getElementById('specialization').required = false;
                 document.getElementById('daily_charge').required = false;
@@ -370,7 +370,7 @@ $conn->close();
         travellerRadio.addEventListener('change', toggleGuideFields);
         guideRadio.addEventListener('change', toggleGuideFields);
         
-        // Form validation for bio character count
+        
         const bioField = document.getElementById('bio');
         if (bioField) {
             bioField.addEventListener('input', function() {

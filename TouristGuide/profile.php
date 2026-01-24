@@ -5,7 +5,7 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-// Database connection
+
 $servername = "localhost";
 $username = "root";
 $password = "";
@@ -19,36 +19,36 @@ $user_id = $_SESSION['user_id'];
 $success_message = '';
 $error_message = '';
 
-// Debug: Check if form was submitted
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     error_log("POST received: " . print_r($_POST, true));
-    // Temporary debug display
+
     if (!isset($_POST['update_profile'])) {
         $error_message = 'Form submitted but update_profile button not found in POST data. POST keys: ' . implode(', ', array_keys($_POST));
     }
 }
 
-// Handle profile update
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     error_log("Update profile triggered");
     $new_username = $conn->real_escape_string(trim($_POST['username']));
     $new_email = $conn->real_escape_string(trim($_POST['email']));
     $new_password = isset($_POST['password']) && !empty($_POST['password']) ? $_POST['password'] : null;
     
-    // Validate inputs
+
     if (empty($new_username) || empty($new_email)) {
         $error_message = 'Username and email are required.';
     } elseif (!filter_var($new_email, FILTER_VALIDATE_EMAIL)) {
         $error_message = 'Invalid email format.';
     } else {
-        // Check if email is already taken by another user
+
         $check_email = $conn->prepare("SELECT id FROM users WHERE email = ? AND id != ?");
         $check_email->bind_param("si", $new_email, $user_id);
         $check_email->execute();
         if ($check_email->get_result()->num_rows > 0) {
             $error_message = 'Email is already in use by another account.';
         } else {
-            // Update profile
+
             if ($new_password) {
                 $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
                 $stmt = $conn->prepare("UPDATE users SET username = ?, email = ?, password = ? WHERE id = ?");
@@ -74,10 +74,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     }
 }
 
-// Handle profile picture upload
+
 if (isset($_FILES['profile_pic']) && $_FILES['profile_pic']['error'] === UPLOAD_ERR_OK) {
     $allowed_types = ['image/jpeg', 'image/png', 'image/jpg', 'image/gif'];
-    $max_size = 5 * 1024 * 1024; // 5MB
+    $max_size = 5 * 1024 * 1024;
     
     if (!in_array($_FILES['profile_pic']['type'], $allowed_types)) {
         $error_message = 'Invalid file type. Only JPG, PNG, and GIF are allowed.';
@@ -104,10 +104,10 @@ if (isset($_FILES['profile_pic']) && $_FILES['profile_pic']['error'] === UPLOAD_
     }
 }
 
-// Fetch user info
+
 $result = $conn->query("SELECT username, email, dob, gender, profile_pic, user_type FROM users WHERE id=$user_id");
 $user = $result->fetch_assoc();
-// Handle both full paths and filenames
+
 $pic = $user['profile_pic'];
 if (!empty($pic)) {
     if (strpos($pic, 'uploads/') === false && strpos($pic, 'img/') === false) {
@@ -138,7 +138,7 @@ if (!empty($pic)) {
 
 <main class="page-main">
     <div class="profile-wrapper">
-        <!-- Profile Header -->
+        
         <div class="profile-header">
             <div class="profile-header-content">
                 <div class="profile-avatar-section">
@@ -171,9 +171,9 @@ if (!empty($pic)) {
             </button>
         </div>
 
-        <!-- Profile Content -->
+        
         <div class="profile-content">
-            <!-- View Mode -->
+         
             <div id="viewMode" class="profile-view">
                 <div class="info-grid">
                     <div class="info-card">
@@ -236,7 +236,7 @@ if (!empty($pic)) {
                 </div>
             </div>
 
-            <!-- Edit Mode -->
+         
             <div id="editMode" class="profile-edit" style="display: none;">
                 <form method="POST" id="profileForm" action="">
                     <input type="hidden" name="update_profile" value="1">
@@ -330,7 +330,7 @@ function toggleEditMode() {
 function handleImageUpload(input) {
     if (input.files && input.files[0]) {
         const file = input.files[0];
-        const maxSize = 5 * 1024 * 1024; // 5MB
+        const maxSize = 5 * 1024 * 1024; 
         
         if (file.size > maxSize) {
             showError('File size must be less than 5MB', 'Upload Error');
@@ -344,14 +344,14 @@ function handleImageUpload(input) {
             return;
         }
         
-        // Preview image
+       
         const reader = new FileReader();
         reader.onload = function(e) {
             document.getElementById('avatarPreview').src = e.target.result;
         };
         reader.readAsDataURL(file);
         
-        // Show confirmation
+        
         showConfirm({
             title: 'Upload Profile Picture',
             message: 'Do you want to upload this profile picture?',
@@ -369,7 +369,7 @@ function handleImageUpload(input) {
     }
 }
 
-// Form validation
+
 document.getElementById('profileForm').addEventListener('submit', function(e) {
     console.log('Form submit triggered');
     console.log('Form data:', new FormData(this));
@@ -377,7 +377,7 @@ document.getElementById('profileForm').addEventListener('submit', function(e) {
     const password = document.getElementById('password').value;
     const confirmPassword = document.getElementById('confirm_password').value;
     
-    // Only validate password if user is trying to change it
+
     if (password || confirmPassword) {
         if (password && password.length < 6) {
             e.preventDefault();
@@ -392,17 +392,17 @@ document.getElementById('profileForm').addEventListener('submit', function(e) {
         }
     }
     
-    // Show loading state
+  
     const saveBtn = this.querySelector('.btn-save');
     saveBtn.disabled = true;
     saveBtn.innerHTML = '<span>Saving...</span>';
     
     console.log('Form validation passed, submitting...');
-    // Allow form to submit
+  
     return true;
 });
 
-// Show messages
+
 <?php if ($success_message): ?>
 showSuccess('<?php echo addslashes($success_message); ?>', 'Success');
 setTimeout(() => {

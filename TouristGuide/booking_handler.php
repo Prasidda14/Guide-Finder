@@ -2,7 +2,7 @@
 session_start();
 header('Content-Type: application/json');
 
-// Database connection
+
 $servername = "localhost";
 $username_db = "root";
 $password_db = "";
@@ -14,7 +14,7 @@ if ($conn->connect_error) {
     exit;
 }
 
-// Create bookings table if it doesn't exist
+
 $create_bookings_table = "CREATE TABLE IF NOT EXISTS bookings (
     id INT AUTO_INCREMENT PRIMARY KEY,
     traveller_id INT NOT NULL,
@@ -33,13 +33,13 @@ $create_bookings_table = "CREATE TABLE IF NOT EXISTS bookings (
 )";
 $conn->query($create_bookings_table);
 
-// Add cancellation_reason column if it doesn't exist
+
 $add_cancellation_reason = "ALTER TABLE bookings 
     ADD COLUMN IF NOT EXISTS cancellation_reason TEXT,
     ADD COLUMN IF NOT EXISTS cancelled_by ENUM('traveller', 'guide', 'admin') DEFAULT NULL";
 $conn->query($add_cancellation_reason);
 
-// Handle different actions
+
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
 
 switch ($action) {
@@ -79,13 +79,13 @@ function createBooking($conn) {
     $duration_days = intval($_POST['duration_days'] ?? 1);
     $trip_details = $_POST['trip_details'] ?? '';
 
-    // Validate inputs
+
     if ($guide_id <= 0 || empty($booking_date) || $duration_days <= 0) {
         echo json_encode(['success' => false, 'message' => 'Invalid booking details']);
         return;
     }
 
-    // Check if guide exists and is actually a guide
+
     $check_guide = $conn->prepare("SELECT id FROM users WHERE id = ? AND user_type = 'guide'");
     $check_guide->bind_param("i", $guide_id);
     $check_guide->execute();
@@ -94,25 +94,25 @@ function createBooking($conn) {
         return;
     }
 
-    // Check guide availability for the requested dates
+
     $availability = checkGuideAvailability($conn, $guide_id, $booking_date, $duration_days);
     if (!$availability['available']) {
         echo json_encode(['success' => false, 'message' => 'Guide is not available for the selected dates']);
         return;
     }
 
-    // Get guide's daily charge
+
     $charge_query = $conn->prepare("SELECT daily_charge FROM guides WHERE user_id = ?");
     $charge_query->bind_param("i", $guide_id);
     $charge_query->execute();
     $charge_result = $charge_query->get_result();
-    $daily_charge = 50; // Default
+    $daily_charge = 50; 
     if ($charge_result->num_rows > 0) {
         $daily_charge = $charge_result->fetch_assoc()['daily_charge'];
     }
     $total_cost = $daily_charge * $duration_days;
 
-    // Create booking
+    
     $stmt = $conn->prepare("INSERT INTO bookings (traveller_id, guide_id, booking_date, duration_days, total_cost, trip_details, status) VALUES (?, ?, ?, ?, ?, ?, 'pending')");
     $stmt->bind_param("iisids", $traveller_id, $guide_id, $booking_date, $duration_days, $total_cost, $trip_details);
     
@@ -129,10 +129,10 @@ function createBooking($conn) {
 }
 
 function checkGuideAvailability($conn, $guide_id, $start_date, $duration_days) {
-    // Calculate end date
+    
     $end_date = date('Y-m-d', strtotime($start_date . ' + ' . ($duration_days - 1) . ' days'));
     
-    // Check for conflicting accepted bookings
+    
     $check = $conn->prepare("
         SELECT COUNT(*) as conflicts 
         FROM bookings 
@@ -180,7 +180,7 @@ function updateBookingStatus($conn) {
         return;
     }
 
-    // Verify this booking belongs to this guide
+    
     $stmt = $conn->prepare("UPDATE bookings SET status = ? WHERE id = ? AND guide_id = ?");
     $stmt->bind_param("sii", $status, $booking_id, $guide_id);
     
@@ -203,7 +203,7 @@ function getBookings($conn) {
     $user_type = $_SESSION['user_type'];
 
     if ($user_type === 'guide') {
-        // Get bookings for guide
+        
         $sql = "SELECT b.*, 
                 u.username as traveller_name, 
                 u.email as traveller_email,
@@ -219,7 +219,7 @@ function getBookings($conn) {
                     END,
                     b.created_at DESC";
     } else {
-        // Get bookings for traveller
+        
         $sql = "SELECT b.*, 
                 u.username as guide_name, 
                 u.email as guide_email,
@@ -289,7 +289,7 @@ function cancelBooking($conn) {
         return;
     }
 
-    // Get booking details and verify it belongs to this traveller
+    
     $check_stmt = $conn->prepare("SELECT status, guide_id FROM bookings WHERE id = ? AND traveller_id = ?");
     $check_stmt->bind_param("ii", $booking_id, $traveller_id);
     $check_stmt->execute();
@@ -303,22 +303,21 @@ function cancelBooking($conn) {
     $booking = $result->fetch_assoc();
     $previous_status = $booking['status'];
 
-    // Only allow cancellation of pending or accepted bookings
+    
     if (!in_array($booking['status'], ['pending', 'accepted'])) {
         echo json_encode(['success' => false, 'message' => 'This booking cannot be cancelled']);
         return;
     }
 
-    // Update booking status to cancelled
+    
     $update_stmt = $conn->prepare("UPDATE bookings SET status = 'cancelled', cancellation_reason = ?, cancelled_by = 'traveller' WHERE id = ?");
     $update_stmt->bind_param("si", $cancellation_reason, $booking_id);
     
     if ($update_stmt->execute()) {
-        // If the booking was already accepted by the guide, we should notify them
+        
         $notification_sent = false;
         if ($previous_status === 'accepted') {
-            // Here you can add notification logic (email, in-app notification, etc.)
-            // For now, we'll just flag it
+         
             $notification_sent = true;
         }
         

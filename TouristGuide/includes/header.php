@@ -1,10 +1,10 @@
 <?php
-// Start session if not already started
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Check if user is logged in
+
 $isLoggedIn = isset($_SESSION['user_id']);
 $username = $isLoggedIn ? $_SESSION['username'] : '';
 ?>
@@ -12,7 +12,7 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
 <header role="banner">
     <div class="header-container">
         <?php
-        // Determine logo link target
+
         $logoLink = 'index.php';
         if ($isLoggedIn && isset($_SESSION['user_type'])) {
             if ($_SESSION['user_type'] === 'traveller') {
@@ -48,16 +48,10 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
             <a href="<?php echo $homeLink; ?>" class="nav-btn"><span>Home</span></a>
            
            <?php
-            // if (basename($_SERVER['PHP_SELF']) === 'guide_dashboard.php') {
-            //     echo '<a href="client.php" class="nav-btn"><span>Client</span></a>';
-            //     } 
-                
-            //     elseif(basename($_SERVER['PHP_SELF']) === 'traveller_dashboard.php') {
-            //     echo '<a href="destinations.php" class="nav-btn"><span>Destinations</span></a>';}
-
+          
             ?>
 
-            <!-- Guide Button -->
+          
 
             <?php
             $currentPage = basename($_SERVER['PHP_SELF']);
@@ -70,7 +64,7 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
                 echo '<a href="guides.php" class="nav-btn"><span>Guides</span></a>';
             }
             
-            // Show Dashboard with notification badge for guides
+            
             if ($isLoggedIn && isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'guide') {
                 echo '<a href="guide_dashboard.php" class="nav-btn" style="position: relative;">
                         <span>Dashboard</span>
@@ -82,8 +76,7 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
             <?php
             $currentPage = basename($_SERVER['PHP_SELF']);
             if ($isLoggedIn) {
-                // ...existing code... (dashboard buttons removed)   
-                // Profile and logout/register/login button logic
+                
                 if ($currentPage !== 'Login.php' && $currentPage !== 'Register.php' && $currentPage !== 'index.php') {
                     echo '<a href="profile.php" class="nav-btn"><span>👤 </span></a>';
                     echo '<a href="logout.php" class="nav-btn logout-btn"><span>Logout</span></a>';
@@ -108,7 +101,7 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
 </header>
 
 <script>
-    // Hamburger menu toggle
+    
     const hamburger = document.getElementById('hamburger');
     const navMenu = document.getElementById('nav-menu');
     
@@ -120,7 +113,7 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
         hamburger.setAttribute('aria-expanded', String(!expanded));
     });
     
-    // Close menu when a nav link is clicked
+    
     document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             navMenu.classList.remove('active');
@@ -129,7 +122,7 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
         });
     });
 
-    // Close menu when clicking outside
+    
     document.addEventListener('click', function(e) {
         if (window.innerWidth <= 768) {
             const isClickInsideNav = navMenu.contains(e.target);
@@ -143,7 +136,7 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
         }
     });
 
-    // Handle window resize
+    
     window.addEventListener('resize', function() {
         if (window.innerWidth > 768) {
             navMenu.classList.remove('active');
@@ -153,7 +146,7 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
     });
     
     <?php if ($isLoggedIn && isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'guide'): ?>
-    // Check for pending booking notifications (for guides only)
+    
     function checkPendingBookings() {
         fetch('booking_handler.php?action=get_pending_count')
             .then(response => response.json())
@@ -168,10 +161,10 @@ $username = $isLoggedIn ? $_SESSION['username'] : '';
             .catch(error => console.error('Error checking notifications:', error));
     }
     
-    // Check on page load
+    
     checkPendingBookings();
     
-    // Check every minute
+    
     setInterval(checkPendingBookings, 60000);
     <?php endif; ?>
 </script>

@@ -1,4 +1,4 @@
-/* Guides Page Styles */
+
 
 * {
     margin: 0;
@@ -24,7 +24,7 @@ body {
     margin: 0 auto;
 }
 
-/* Page Header */
+
 .page-header {
     text-align: center;
     margin-bottom: 40px;
@@ -44,7 +44,7 @@ body {
     font-weight: 400;
 }
 
-/* Search Section */
+
 .search-section {
     background: white;
     border-radius: 16px;
@@ -118,7 +118,7 @@ body {
     border-color: transparent;
 }
 
-/* Guides Count */
+
 .guides-count {
     color: white;
     font-size: 16px;
@@ -132,7 +132,7 @@ body {
     font-weight: 700;
 }
 
-/* Guides Grid */
+
 .guides-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -325,7 +325,7 @@ body {
     box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
 }
 
-/* No Guides State */
+
 .no-guides {
     grid-column: 1 / -1;
     text-align: center;
@@ -350,7 +350,7 @@ body {
     color: #718096;
 }
 
-/* Modal Styles */
+
 .modal {
     display: none;
     position: fixed;
@@ -620,7 +620,7 @@ body {
     background: #f0f4ff;
 }
 
-/* Responsive Design */
+
 @media (max-width: 1200px) {
     .guides-grid {
         grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -739,7 +739,7 @@ body {
     }
 }
 
-/* Custom Scrollbar for Modal */
+
 .modal-content::-webkit-scrollbar {
     width: 8px;
 }

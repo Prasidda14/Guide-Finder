@@ -1,13 +1,12 @@
 <?php
 session_start();
 
-// Admin authentication check
+
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true || $_SESSION['email'] !== 'prasidda@gmail.com') {
     header("Location: Login.php");
     exit;
 }
 
-// Database connection
 $servername = "localhost";
 $username = "root";
 $password = "";
@@ -21,7 +20,7 @@ if ($conn->connect_error) {
 $success_message = "";
 $error_message = "";
 
-// Handle form submission
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $user_name = trim($_POST['username'] ?? '');
@@ -30,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user_password = $_POST['password'] ?? '';
     $user_type = $_POST['user_type'] ?? '';
     
-    // Validate inputs
+
     if (empty($email) || empty($user_name) || empty($dob) || empty($user_password) || empty($user_type)) {
         $error_message = "All required fields must be filled.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -38,14 +37,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!in_array($user_type, ['traveller', 'guide'])) {
         $error_message = "Invalid user type.";
     } else {
-        // Check if email already exists
+        
         $check_email = $conn->prepare("SELECT id FROM users WHERE email = ?");
         $check_email->bind_param("s", $email);
         $check_email->execute();
         if ($check_email->get_result()->num_rows > 0) {
             $error_message = "Email already exists in the system.";
         } else {
-            // Insert new user
+        
             $insert_query = "INSERT INTO users (email, username, dob, gender, password, user_type) VALUES (?, ?, ?, ?, ?, ?)";
             $stmt = $conn->prepare($insert_query);
             $stmt->bind_param("ssssss", $email, $user_name, $dob, $gender, $user_password, $user_type);
@@ -53,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($stmt->execute()) {
                 $new_user_id = $conn->insert_id;
                 
-                // If guide, create guide profile
+                
                 if ($user_type === 'guide') {
                     $guide_city = $_POST['guide_city'] ?? 'Various Locations';
                     $guide_specialization = $_POST['guide_specialization'] ?? 'General Tour Guide';
@@ -205,7 +204,7 @@ $conn->close();
     </div>
 
     <script>
-        // Show/hide guide fields based on user type
+        
         document.getElementById('userType').addEventListener('change', function() {
             const guideFields = document.getElementById('guideFields');
             if (this.value === 'guide') {
