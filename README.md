@@ -1,7 +1,7 @@
-# 🧭 Guide Finder
+# Guide Finder
 
 A full-stack web platform connecting tourists with professional tour guides 
-across Nepal. Live at: https://guide-finder-dusky.vercel.app
+across Nepal.
 
 ## Overview
 
