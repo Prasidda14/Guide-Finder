@@ -3,39 +3,58 @@
 A full-stack web platform connecting tourists with professional tour guides 
 across Nepal.
 
-## Overview
+## Walkthrough
 
-Guide Finder solves a real problem for tourists visiting Nepal — finding 
-trusted, professional guides is difficult without local knowledge or networks. 
-This platform lets tourists browse verified guide profiles, filter by region 
-and specialty, and make direct contact.
+| Home | Sign in |
+| --- | --- |
+| ![Welcome screen](docs/welcome.png) | ![Sign-in form](docs/login.png) |
 
-## Features
+Try a booking with two local test accounts. Register a guide, complete the guide profile, then use a separate browser session to register a traveller. Browse guides, choose a date and send a request. Return to the guide dashboard to accept or reject it, then check the booking status as the traveller.
 
-- Browse and search professional guide profiles by location and specialty
-- Guide registration and profile management
-- Tourist-facing search with filters
-- User authentication (login/register) for both tourists and guides
-- Responsive UI for mobile and desktop
+## Database
 
-## Tech Stack
+```mermaid
+erDiagram
+    USERS ||--o{ GUIDES : "user_id"
+    USERS ||--o{ BOOKINGS : "traveller_id"
+    USERS ||--o{ BOOKINGS : "guide_id"
+    USERS {
+        int id PK
+        string user_type
+        string username
+    }
+    GUIDES {
+        int id PK
+        int user_id FK
+        string city
+        string specialization
+    }
+    BOOKINGS {
+        int id PK
+        int traveller_id FK
+        int guide_id FK
+        date booking_date
+        string status
+    }
+```
 
-- **Backend:** PHP
-- **Frontend:** HTML, CSS, JavaScript
-- **Database:** MySQL
+Both booking IDs reference `users.id`. The separate `guides` table stores details such as specialization and daily rate. See the [SQL schema](TouristGuide/Database.sql).
 
+## Local setup
 
-## Setup (Local)
+Use PHP with MySQLi and a local MySQL server. From the repository root, open the MySQL client and run:
+
+```sql
+SOURCE TouristGuide/Database.sql;
+```
+
+Check the database connection variables in the PHP pages against your local configuration. The sample pages assume a local development database. Keep the demo on localhost and use fictional data.
 
 ```bash
-git clone https://github.com/Prasidda14/Guide-Finder
-cd Guide-Finder/TouristGuide
-
-# Set up a local PHP server (e.g. XAMPP or WAMP)
-# Import the database schema from /db/schema.sql
-# Update db credentials in config.php
-# Run on localhost via Apache
+php -S 127.0.0.1:8000 -t TouristGuide
 ```
+
+Open [the welcome page](http://127.0.0.1:8000/index.php). The screenshots show the guest templates. A running database is required for sign-in and bookings.
 
 ## Author
 
